@@ -1,0 +1,56 @@
+==================================================================
+https://keybase.io/roshanravan
+--------------------------------------------------------------------
+
+I hereby claim:
+
+  * I am an admin of http://roshanravan.omg.lol
+  * I am roshanravan (https://keybase.io/roshanravan) on keybase.
+  * I have a public key ASAMt_7EjpcrNfda3QzNx6dLcNBDbYWDlPR4tiIgJKrqDwo
+
+To do so, I am signing this object:
+
+{
+  "body": {
+    "key": {
+      "eldest_kid": "01202f4cebb7461da539b94ea4ef5c9f3be60f2d5301ad4a36fe8b4a5c5c8acc6e7a0a",
+      "host": "keybase.io",
+      "kid": "01200cb7fec48e972b35f75add0ccdc7a74b70d0436d858394f478b6222024aaea0f0a",
+      "uid": "7186b1f22e3909506df70ee0d753d919",
+      "username": "roshanravan"
+    },
+    "merkle_root": {
+      "ctime": 1797357534,
+      "hash": "d6b2e08e892f9e30b32d0d4610f74bcd135d868102a248d04e16955b8d3bc56e701cdb9a2572d8cf5b11035b2409c384f3a64cfe5247d08c714e7c6fa909698e",
+      "hash_meta": "efaa8ba87a935a0d3742e8c277b9017c5d6631e84314e5c5dcf4c9aa9694e3b7",
+      "seqno": 27935781
+    },
+    "service": {
+      "entropy": "+OolScg7WNj5Vf43vjTo1pa7",
+      "hostname": "roshanravan.omg.lol",
+      "protocol": "http:"
+    },
+    "type": "web_service_binding",
+    "version": 2
+  },
+  "client": {
+    "name": "keybase.io go client",
+    "version": "6.6.3"
+  },
+  "ctime": 1797357604,
+  "expire_in": 504576000,
+  "prev": "6f4f8feb08084a0fe48d61b79930aac4f8fedca7a59d6c5cb967f281e9bf13dd",
+  "seqno": 113,
+  "tag": "signature"
+}
+
+which yields the signature:
+
+hKRib2R5hqhkZXRhY2hlZMOpaGFzaF90eXBlCqNrZXnEIwEgDLf+xI6XKzX3Wt0MzcenS3DQQ22Fg5T0eLYiICSq6g8Kp3BheWxvYWTESpcCccQgb0+P6wgISg/kjWG3mTCqxPj+3KelnWxcuWfygem/E93EIJg4cYieWBKHkqfwNzY+o8g4IzzZ+5k1y9g2YyZ+3BeaAgHCo3NpZ8RA6FpwyIDddnWGxo3frf1wN84IOYjNqTcS/Bm00kMSNrhQvYebmIDnxCilCaJOhO11HtmRXrqKIIYmNKT7Zha6AqhzaWdfdHlwZSCkaGFzaIKkdHlwZQildmFsdWXEIBHD/PuYPAN2xcpNOLgwKurQ7+po8EDupGOmc41MdrVBo3RhZ80CAqd2ZXJzaW9uAQ==
+
+And finally, I am proving ownership of this host by posting or
+appending to this document.
+
+View my publicly-auditable identity here: https://keybase.io/roshanravan
+
+==================================================================
