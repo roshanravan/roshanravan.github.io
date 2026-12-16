@@ -46,7 +46,7 @@ function open(focus){root.hidden=false;panel.hidden=false;launch.hidden=true;lau
 function hide(focus){panel.hidden=true;launch.hidden=false;launch.setAttribute('aria-expanded','false');remember('closed');if(focus)launch.focus()}
 launch.addEventListener('click',()=>{beep();open(true)});$('mx-min').onclick=$('mx-close').onclick=()=>{beep();hide(true)};
 $('mx-sound').onclick=()=>{sound=!sound;$('mx-sound').textContent=sound?'SOUND ON':'SOUND OFF';$('mx-sound').setAttribute('aria-pressed',String(sound));beep()};
-const routes={'occulta1337':'https://roshanravan.github.io/occulta1337/','1337':'https://roshanravan.github.io/occulta1337/',whoami:'./profile/',diagnostics:'./hack/',projects:'https://github.com/roshanravan',now:'./now/',contact:'./contact/',status:'./status/',mineralatlas:'https://github.com/roshanravan/MineralAtlas',wearcast:'https://github.com/roshanravan/WearCast',redpill:'./hack/',bluepill:'./'};
+const routes={'occulta1337':'https://roshanravan.github.io/occulta1337/','1337':'https://roshanravan.github.io/occulta1337/',whoami:'./profile/',diagnostics:'./hack/',projects:'https://github.com/roshanravan',now:'./now/',contact:'./contact/',status:'./status/',mineralatlas:'https://roshanravan.github.io/MineralAtlas/',wearcast:'https://github.com/roshanravan/WearCast',redpill:'./hack/',bluepill:'./'};
 const themes={classic:0,cyberpunk:165,ice:85,amber:-65,red:-100,diamond:0,purple:135,rainbow:0};
 const canvas=$('canvas'), config=$('mx-config'), select=$('mx-theme');
 let rainbowFrame=0;
