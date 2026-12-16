@@ -6,6 +6,8 @@
   const glyphs = "0123456789アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
   const size = 16;
   let width, height, drops, last = 0, raf = 0, mode = 'auto';
+  let lastDraw = performance.now(), frames = 0, recoveries = 0;
+  try { const saved = localStorage.getItem('mx-rain-mode'); if (['auto','play','pause'].includes(saved)) mode = saved; } catch(e) {}
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const running = () => mode !== 'pause' && (mode === 'play' || !motion.matches) && !document.hidden;
   function resize() {
@@ -20,6 +22,7 @@
     drops = Array.from({length: Math.ceil(width / size)}, () => Math.random() * height / size);
   }
   function draw() {
+    lastDraw = performance.now(); frames++;
     ctx.fillStyle = "rgba(0,0,0,0.09)";
     ctx.fillRect(0, 0, width, height);
     ctx.font = size + "px monospace";
@@ -39,6 +42,7 @@
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
     last = 0;
+    lastDraw = performance.now();
     if (running()) raf = requestAnimationFrame(frame);
   }
   resize();
@@ -53,7 +57,15 @@
   window.addEventListener("matrix-control", e => {
     if (["auto","play","pause"].includes(e.detail)) mode = e.detail;
     if (e.detail === "restart") { resize(); draw(); mode = "play"; }
+    try { localStorage.setItem('mx-rain-mode', mode); } catch(e) {}
     sync();
   });
-  window.matrixRainStatus = () => ({mode, reducedMotion:motion.matches, running:!!raf, visible:!document.hidden});
+  // Recover stalled scheduling without overriding accessibility or intentional pause.
+  setInterval(() => {
+    if (!running() || performance.now() - lastDraw < 1800) return;
+    recoveries++;
+    draw();
+    sync();
+  }, 1000);
+  window.matrixRainStatus = () => ({mode, reducedMotion:motion.matches, running:!!raf, visible:!document.hidden, frames, recoveries, lastFrameAgeMs:Math.round(performance.now()-lastDraw)});
 })();
