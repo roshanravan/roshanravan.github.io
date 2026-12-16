@@ -60,6 +60,10 @@
     try { localStorage.setItem('mx-rain-mode', mode); } catch(e) {}
     sync();
   });
+  // Run the same restart action as the terminal, two seconds after startup.
+  setTimeout(() => {
+    if (mode !== 'pause') window.dispatchEvent(new CustomEvent('matrix-control', {detail:'restart'}));
+  }, 2000);
   // Recover stalled scheduling without overriding accessibility or intentional pause.
   setInterval(() => {
     if (!running() || performance.now() - lastDraw < 1800) return;
