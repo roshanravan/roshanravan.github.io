@@ -17,5 +17,39 @@ nav a { color:#b6ffb6; background:#000; padding:6px; }
 <canvas id="canvas" aria-label="Matrix digital rain animation"></canvas>
 <nav aria-label="Site navigation"><a href="./profile/">Profile</a> <a href="./hack/">Hack</a> <a href="https://proven.lol/ae811f" rel="me">proven.lol/ae811f</a></nav>
 <noscript style="color:#39ff14">Enable JavaScript to view the Matrix animation.</noscript>
+<style>
+#mx-access{position:fixed;z-index:1000;right:16px;bottom:64px;width:min(340px,calc(100vw - 32px));color:#55ef82;font:13px/1.5 monospace;pointer-events:none}
+#mx-access *{box-sizing:border-box}#mx-access button,#mx-access a,#mx-access input{font:inherit;color:inherit}#mx-access button,#mx-access a{cursor:pointer}#mx-access button,#mx-access input{background:#08150c;border:1px solid #286b3e;padding:6px}#mx-access button:hover,#mx-access a:hover{box-shadow:0 0 12px #39ff1466;background:#12351c}#mx-access :focus-visible{outline:2px solid #b6ffb6;outline-offset:2px}#mx-access [hidden]{display:none!important}
+#mx-panel{pointer-events:auto;background:repeating-linear-gradient(0deg,#07110bee 0px,#07110bee 3px,#102017ee 4px);border:1px solid #29b85a;box-shadow:0 0 18px #39ff1433;padding:12px;max-height:calc(100dvh - 90px);overflow:auto}
+#mx-head{display:flex;align-items:center;gap:6px;border-bottom:1px solid #286b3e;padding-bottom:8px}#mx-head strong{flex:1}#mx-log{white-space:pre-wrap;min-height:76px;overflow-wrap:anywhere;margin:10px 0}#mx-access a{display:block;border:1px solid #286b3e;padding:8px;margin:6px 0;text-decoration:none}#mx-form{display:flex;gap:5px;margin-top:10px}#mx-form input{min-width:0;flex:1}#mx-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;border-top:1px solid #286b3e;padding-top:8px;font-size:11px}#mx-launch{pointer-events:auto;display:block;margin-left:auto;box-shadow:0 0 12px #39ff1433}#mx-cursor,#mx-dot{animation:mx-blink 1.3s steps(2,start) infinite}@keyframes mx-blink{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){#mx-cursor,#mx-dot{animation:none}}@media(max-width:480px){#mx-access{bottom:76px;right:10px;width:min(340px,calc(100vw - 20px))}#mx-panel{max-height:calc(100dvh - 100px)}}
+</style>
+<aside id="mx-access" aria-label="Matrix navigation terminal" hidden>
+<section id="mx-panel" aria-label="System terminal" hidden>
+<div id="mx-head"><strong>SYSTEM TERMINAL v1.0</strong><button id="mx-min" type="button" aria-label="Minimize terminal">−</button><button id="mx-close" type="button" aria-label="Close terminal">×</button></div>
+<div id="mx-log" role="log" aria-live="polite"></div>
+<a href="./hack/">[01] SYSTEM DIAGNOSTICS</a>
+<a href="./profile/">[02] ACCESS USER PROFILE</a>
+<form id="mx-form"><label for="mx-command">root@matrix:~$</label><input id="mx-command" autocomplete="off" spellcheck="false" placeholder="help" aria-label="Simulated terminal command"><button type="submit">↵</button></form>
+<span id="mx-cursor" aria-hidden="true">█</span>
+<div id="mx-footer"><span><span id="mx-dot">●</span> SYSTEM ONLINE</span><button id="mx-sound" type="button" aria-pressed="false">SOUND OFF</button></div>
+</section><button id="mx-launch" type="button" aria-controls="mx-panel" aria-expanded="false">▣ SYSTEM ACCESS_</button></aside>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), root=$('mx-access'),panel=$('mx-panel'),launch=$('mx-launch'),log=$('mx-log'),input=$('mx-command');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let sound=false,started=false,timer,ctx; const lines=['[ OK ] Connection established.','[ OK ] Identity node located.','[ OK ] System modules loaded.','[ OK ] Access authorized.','','Welcome, visitor. Type help or select a destination.'];
+function remember(v){try{sessionStorage.setItem('mx-terminal-state',v)}catch(e){}}
+function beep(){if(!sound)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=620;g.gain.value=.025;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.06)}catch(e){}}
+function boot(){if(started)return;started=true;if(reduced){log.textContent=lines.join('\n');return}let i=0;function next(){log.textContent=lines.join('\n').slice(0,++i);if(i<lines.join('\n').length)timer=setTimeout(next,14)}next()}
+function open(focus){root.hidden=false;panel.hidden=false;launch.hidden=true;launch.setAttribute('aria-expanded','true');remember('open');boot();if(focus)input.focus()}
+function hide(focus){panel.hidden=true;launch.hidden=false;launch.setAttribute('aria-expanded','false');remember('closed');if(focus)launch.focus()}
+launch.addEventListener('click',()=>{beep();open(true)});$('mx-min').onclick=$('mx-close').onclick=()=>{beep();hide(true)};
+$('mx-sound').onclick=()=>{sound=!sound;$('mx-sound').textContent=sound?'SOUND ON':'SOUND OFF';$('mx-sound').setAttribute('aria-pressed',String(sound));beep()};
+const routes={whoami:'./profile/',diagnostics:'./hack/',projects:'https://github.com/roshanravan',now:'./now/'};
+$('mx-form').addEventListener('submit',e=>{e.preventDefault();const cmd=input.value.trim().toLowerCase();input.value='';if(!cmd)return;clearTimeout(timer);beep();if(Object.prototype.hasOwnProperty.call(routes,cmd)){location.href=routes[cmd];return}if(cmd==='exit'){hide(true);return}if(cmd==='clear'){log.textContent='';return}const replies={help:'help | whoami | diagnostics | matrix | projects | now | clear | exit | sudo',matrix:'Follow the white rabbit. There is no spoon.',sudo:'Nice try. The Matrix has no root access.'};log.textContent=('> '+cmd+'\n'+(Object.prototype.hasOwnProperty.call(replies,cmd)?replies[cmd]:'Unknown command. Type help.'));});
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||/INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target.tagName)||e.target.isContentEditable)return;if(e.key==='Escape'&&!panel.hidden){hide(false);return}if(panel.hidden)return;if(e.key.toLowerCase()==='d')location.href='./hack/';if(e.key.toLowerCase()==='p')location.href='./profile/'});
+let state;try{state=sessionStorage.getItem('mx-terminal-state')}catch(e){}root.hidden=false;if(state==='closed')hide(false);else if(state==='open'||reduced)open(false);else setTimeout(()=>{if(panel.hidden&& !started){let s;try{s=sessionStorage.getItem('mx-terminal-state')}catch(e){}if(s!=='closed')open(false)}},4000);
+})();
+</script>
 </body>
 </html>
