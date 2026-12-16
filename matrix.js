@@ -5,11 +5,13 @@
   if (!ctx) return;
   const glyphs = "0123456789アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
   const size = 16;
-  let width, height, drops, last = 0;
+  let width, height, drops, last = 0, raf = 0, mode = 'auto';
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const running = () => mode !== 'pause' && (mode === 'play' || !motion.matches) && !document.hidden;
   function resize() {
     width = window.innerWidth;
     height = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, width <= 600 ? 1.5 : 2);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -28,11 +30,30 @@
     });
   }
   function frame(now) {
+    raf = 0;
+    if (!running()) return;
     if (now - last >= 50) { draw(); last = now; }
-    requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
+  }
+  function sync() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    last = 0;
+    if (running()) raf = requestAnimationFrame(frame);
   }
   resize();
   draw();
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(frame);
-  window.addEventListener("resize", () => { resize(); draw(); });
+  sync();
+  window.addEventListener("resize", () => { resize(); draw(); sync(); });
+  document.addEventListener("visibilitychange", sync);
+  window.addEventListener("pageshow", sync);
+  window.addEventListener("focus", sync);
+  if (motion.addEventListener) motion.addEventListener("change", sync);
+  else if (motion.addListener) motion.addListener(sync);
+  window.addEventListener("matrix-control", e => {
+    if (["auto","play","pause"].includes(e.detail)) mode = e.detail;
+    if (e.detail === "restart") { resize(); draw(); mode = "play"; }
+    sync();
+  });
+  window.matrixRainStatus = () => ({mode, reducedMotion:motion.matches, running:!!raf, visible:!document.hidden});
 })();
