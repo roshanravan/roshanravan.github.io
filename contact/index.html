@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Contact Farshid Roshanravan and explore his software and gaming projects.">
+<meta name="theme-color" content="#07110b">
+<title>Contact | Farshid Roshanravan</title>
+<link rel="icon" type="image/svg+xml" href="../matrix-diamond.svg">
+<style>
+:root{color-scheme:dark;--bg:#000;--panel:#07110b;--ink:#d4f5dc;--accent:#55ef82;--muted:#a4c1ab;--border:#286b3e;--glow:#39ff1426}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at top,#102517 0,transparent 65%),var(--bg);color:var(--ink);font:16px/1.6 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;display:grid;place-items:center;padding:clamp(12px,4vw,48px)}
+main{width:100%;max-width:780px;min-width:0;background:repeating-linear-gradient(0deg,#07110b 0px,#07110b 3px,#0b1910 4px);border:1px solid #29b85a;box-shadow:0 0 32px var(--glow);padding:clamp(16px,4vw,36px)}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--border);padding-bottom:14px}
+.brand{color:var(--accent);font-weight:bold;letter-spacing:.04em;font-size:.85rem}
+nav{display:flex;flex-wrap:wrap;gap:16px;font-size:.85rem}
+a{color:var(--accent);text-underline-offset:4px}
+a:hover{color:#d5ffdc}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #b6ffb6;outline-offset:4px}
+h1{font-size:clamp(1.75rem,5vw,2.8rem);line-height:1.15;color:var(--accent);margin:28px 0 8px;overflow-wrap:anywhere}
+h2{color:var(--accent);font-size:1rem;letter-spacing:.03em;margin:28px 0 12px}
+p{margin:0 0 16px}.muted{color:var(--muted)}
+.email{display:block;width:100%;min-width:0;overflow-wrap:anywhere;color:var(--ink);background:#020905;border:1px solid var(--border);padding:14px;font:inherit;letter-spacing:normal}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font:inherit;font-weight:700;text-align:center;text-decoration:none;border:1px solid var(--border);background:#08150c;color:var(--accent);padding:9px 15px;cursor:pointer}
+.action.primary{background:var(--accent);color:#061008;border-color:var(--accent)}
+.action:hover{background:#12351c;color:#d5ffdc;box-shadow:0 0 12px var(--glow)}
+.action.primary:hover{background:#b6ffb6;color:#061008}
+.action[hidden]{display:none}
+#copy-status{min-height:1.6em;margin:8px 0 0;color:var(--muted);font-size:.875rem}
+.projects{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.projects a{display:flex;flex-direction:column;gap:6px;height:100%;min-height:92px;border:1px solid var(--border);background:#08150c;padding:14px;text-decoration:none;overflow-wrap:anywhere}
+.projects a:hover{background:#12351c;border-color:var(--accent)}
+.projects strong{font-size:1rem}.projects span{color:var(--muted);font-size:.82rem;line-height:1.45}
+footer{border-top:1px solid var(--border);margin-top:28px;padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--muted)}
+@media(max-width:620px){.projects{grid-template-columns:1fr}.projects a{min-height:64px}.actions>*{flex:1 1 145px}header{align-items:flex-start}.email{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="brand">ROSHANRAVAN OS / CONTACT</span>
+    <nav aria-label="Site navigation"><a href="../">Home</a><a href="../profile/">Profile</a></nav>
+  </header>
+  <h1>Contact</h1>
+  <p class="muted">Farshid Roshanravan</p>
+  <section aria-labelledby="email-heading">
+    <h2 id="email-heading">Email</h2>
+    <input class="email" id="email-address" type="text" aria-label="Email address" value="roshanravan@omg.lol" readonly spellcheck="false" autocomplete="off">
+    <div class="actions">
+      <a class="action primary" href="mailto:roshanravan@omg.lol">Send email</a>
+      <button class="action" id="copy-email" type="button" hidden>Copy email</button>
+    </div>
+    <p id="copy-status" role="status" aria-live="polite"></p>
+  </section>
+  <section aria-labelledby="projects-heading">
+    <h2 id="projects-heading">Projects / GitHub</h2>
+    <ul class="projects">
+      <li><a href="https://github.com/roshanravan/MineralAtlas"><strong>MineralAtlas</strong><span>Gemology and mineral reference tools</span></a></li>
+      <li><a href="https://github.com/roshanravan/WearCast"><strong>WearCast</strong><span>Weather-aware clothing recommendations</span></a></li>
+      <li><a href="https://github.com/roshanravan/occulta1337"><strong>occulta1337</strong><span>Battlefield gaming tools and guides</span></a></li>
+    </ul>
+  </section>
+  <footer><span>Farshid Roshanravan</span><a href="https://github.com/roshanravan">GitHub profile</a></footer>
+</main>
+<script>
+(() => {
+  'use strict';
+  const email = document.getElementById('email-address');
+  const button = document.getElementById('copy-email');
+  const status = document.getElementById('copy-status');
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(email.value);
+      status.textContent = 'Email copied to clipboard.';
+    } catch (_) {
+      email.focus();
+      email.select();
+      email.setSelectionRange(0, email.value.length);
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch (_) {}
+      if (copied) {
+        button.focus();
+        status.textContent = 'Email copied to clipboard.';
+      } else {
+        status.textContent = 'Email selected. Use your device’s Copy command to copy it.';
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
