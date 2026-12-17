@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Contact Farshid Roshanravan and explore his software and gaming projects.">
 <meta name="theme-color" content="#07110b">
-<title>Contact | Farshid Roshanravan</title>
+<title>COMMLINK v2.0 | Farshid Roshanravan</title>
 <link rel="icon" type="image/svg+xml" href="../matrix-diamond.svg">
 <style>
 :root{color-scheme:dark;--bg:#000;--panel:#07110b;--ink:#d4f5dc;--accent:#55ef82;--muted:#a4c1ab;--border:#286b3e;--glow:#39ff1426}
@@ -56,15 +56,95 @@ body.effects-on .purls a:hover,body.effects-on .purls a:focus-visible,body.effec
 @keyframes terminal-cursor{50%{opacity:0}}
 @keyframes terminal-glitch{0%{text-shadow:0 0 transparent}35%{text-shadow:1px 0 #75f7cc,-1px 0 #227e44;transform:translateX(1px)}70%{transform:translateX(-1px)}100%{transform:none;text-shadow:none}}
 @media(prefers-reduced-motion:reduce){#contact-rain,#contact-cursor,#boot-log{display:none!important}*,*::before,*::after{animation:none!important;transition:none!important}}
+/* COMMLINK v2: all graphics generated locally. */
+:root{--accent:#55ef82;--bg:#000;--panel:#07110b;--ink:#d4f5dc;--muted:#a4c1ab;--border:#286b3e}
+:root[data-theme=cyberpunk]{--accent:#00e5ff;--bg:#010910;--panel:#06151e;--ink:#d8f9ff;--muted:#a4c7d0;--border:#327382}
+:root[data-theme=red]{--accent:#ff6666;--bg:#100303;--panel:#190909;--ink:#ffe0e0;--muted:#d1aaaa;--border:#8d3c3c}
+:root[data-theme=amber]{--accent:#ffbc42;--bg:#100b02;--panel:#1c1307;--ink:#fff0ce;--muted:#d1be9a;--border:#836322}
+:root[data-theme=ghost]{--accent:#d8e2ef;--bg:#090b10;--panel:#141820;--ink:#edf3ff;--muted:#bac4d1;--border:#687587}
+:root[data-theme=synthwave]{--accent:#f08aff;--bg:#10031b;--panel:#1c0b28;--ink:#fbe3ff;--muted:#cbb0d3;--border:#874696}
+:root{--glow:color-mix(in srgb,var(--accent) 19%,transparent);--surface:color-mix(in srgb,var(--panel) 90%,var(--accent))}
+body{background:radial-gradient(ellipse at top,color-mix(in srgb,var(--accent) 12%,var(--bg)),transparent 65%),var(--bg)}
+main{max-width:920px;border-color:var(--border);background:var(--panel);box-shadow:0 0 28px var(--glow)}
+body.effects-on main{background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--panel) 96%,transparent) 0 3px,color-mix(in srgb,var(--panel) 93%,var(--accent)) 4px);box-shadow:0 0 38px var(--glow)}
+a:hover,.action:hover,.purls a:hover{color:var(--ink)}
+.action,.fx-control,.purls a,.email,.commlink button,.commlink select,.commlink input{background:var(--surface);color:var(--accent);border-color:var(--border)}
+.email{color:var(--ink)}
+.action.primary,.action.primary:hover{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.action:hover,.fx-control:hover,.purls a:hover,.commlink button:hover{background:color-mix(in srgb,var(--panel) 78%,var(--accent))}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+body.effects-on .purls a:hover,body.effects-on .purls a:focus-visible,body.effects-on .action:hover,body.effects-on .fx-control:hover{box-shadow:0 0 14px var(--glow),inset 0 0 12px var(--glow)}
+@keyframes terminal-glitch{0%{text-shadow:none}35%{text-shadow:1px 0 var(--accent),-1px 0 var(--muted);transform:translateX(1px)}70%{transform:translateX(-1px)}100%{transform:none;text-shadow:none}}
+#contact-rain{opacity:.34}
+.commlink{margin-top:18px}.commlink[hidden]{display:none}
+.commlink details{border:1px solid var(--border);margin-top:12px;background:var(--panel)}
+.commlink summary{cursor:pointer;padding:12px;color:var(--accent);font-weight:bold;min-height:44px;overflow-wrap:anywhere}
+.commlink details[open]>summary{border-bottom:1px solid var(--border)}
+.module{padding:14px}
+.commlink button,.commlink select,.commlink input{font:inherit;border:1px solid var(--border);min-height:44px;padding:8px;max-width:100%}
+.commlink button{cursor:pointer}
+.commlink label{display:flex;align-items:center;gap:8px;min-height:44px;flex-wrap:wrap}
+.commlink input[type=checkbox]{min-height:0;accent-color:var(--accent);width:18px;height:18px}
+.controls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:6px 14px}
+.controls-grid label select{min-width:0;flex:1}
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px;margin:18px 0}
+.hud-panel{min-width:0;border:1px solid var(--border);background:var(--panel);padding:12px;text-align:center}
+.hud-panel h2{margin:0 0 8px;text-align:left;font-size:.8rem}
+#diamond-canvas,#radar-canvas{display:block;width:100%;height:150px;margin:auto;max-width:260px}
+.hud-panel p{font-size:.72rem;color:var(--muted);margin:2px 0}
+.hud[hidden],.hud-panel[hidden],#topology[hidden],#idle-screen[hidden],#crosshair[hidden],#access-granted[hidden]{display:none}
+#access-granted{font-size:.75rem;color:var(--accent);letter-spacing:.08em}
+body.effects-on #access-granted{animation:grant .8s ease-out both}
+@keyframes grant{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+body.effects-on[data-brackets=true] .purls a{position:relative}
+body.effects-on[data-brackets=true] .purls a:is(:hover,:focus-visible)::before,body.effects-on[data-brackets=true] .purls a:is(:hover,:focus-visible)::after{content:"";position:absolute;width:12px;height:12px;border-color:var(--accent);border-style:solid;pointer-events:none}
+body.effects-on[data-brackets=true] .purls a:is(:hover,:focus-visible)::before{top:-1px;left:-1px;border-width:2px 0 0 2px}
+body.effects-on[data-brackets=true] .purls a:is(:hover,:focus-visible)::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+body.effects-on[data-crt=true] main::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:8px;box-shadow:inset 0 0 60px #0007;background:repeating-linear-gradient(0deg,transparent 0 3px,#0002 4px);z-index:4}
+body.effects-on[data-crt=true] main{border-radius:8px}
+#crosshair{position:fixed;width:26px;height:26px;border:1px solid var(--accent);border-radius:50%;pointer-events:none;z-index:10;opacity:.45;transform:translate(-50%,-50%)}
+#crosshair::before,#crosshair::after{content:"";position:absolute;background:var(--accent)}
+#crosshair::before{width:36px;height:1px;top:12px;left:-6px}
+#crosshair::after{height:36px;width:1px;left:12px;top:-6px}
+#topology .nodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;text-align:center}
+.node-group{display:grid;gap:8px;align-content:start;min-width:0}
+.node-group::before{content:"";height:20px;border-left:1px solid var(--border);margin:auto}
+.node-group a{border:1px solid var(--border);padding:8px 4px;font-size:.8rem;text-decoration:none;overflow-wrap:anywhere;background:var(--surface)}
+.node-group a:hover,.node-group a:focus-visible{border-color:var(--accent);box-shadow:0 0 10px var(--glow)}
+.hub{text-align:center;border:1px solid var(--accent);padding:8px;max-width:240px;margin:auto;color:var(--accent);font-size:.85rem}
+.network-line{height:14px;border-left:1px solid var(--border);width:1px;margin:auto}
+.network-bus{height:1px;background:var(--border);width:67%;margin:auto}
+#terminal-log{height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;color:var(--ink);padding:8px;background:var(--bg);border:1px solid var(--border)}
+#terminal-form{display:flex;align-items:center;gap:8px;margin-top:8px}
+#terminal-command{flex:1;min-width:0}
+#diag-data{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.5fr);gap:6px 12px;font-size:.82rem;margin:0}
+#diag-data dt{color:var(--muted)}#diag-data dd{margin:0;overflow-wrap:anywhere}
+#packet-track{height:4px;background:var(--border);position:relative;overflow:hidden;margin:8px 0}
+#packet-track[hidden]{display:none}
+#packet-track::after{content:"";position:absolute;top:0;bottom:0;width:30%;background:var(--accent);animation:packet .65s ease-out both}
+@keyframes packet{from{left:-30%}to{left:100%}}
+#idle-screen{position:fixed;inset:0;display:grid;place-items:center;z-index:8;background:color-mix(in srgb,var(--bg) 82%,transparent);pointer-events:none}
+#idle-screen span{padding:18px;background:var(--panel);border:1px solid var(--border);color:var(--accent);text-align:center}
+#idle-screen:not([hidden])~main{visibility:hidden}
+body.idle-active #contact-rain{z-index:9;opacity:.6}
+body.professional main{box-shadow:none;background:var(--panel)}
+body.professional .hud,body.professional #topology,body.professional #terminal-panel,body.professional #diagnostics,body.professional #access-granted{display:none}
+#email-address.veiled{letter-spacing:.13em}
+@media(max-width:620px){.hud{gap:8px}.hud-panel{padding:8px}#diamond-canvas,#radar-canvas{height:115px}#terminal-form{flex-wrap:wrap}.commlink .module{padding:10px}#topology .nodes{gap:4px}.node-group a{font-size:.68rem;padding:8px 3px}}
+@media(prefers-reduced-motion:reduce){#crosshair,#packet-track,#idle-screen{display:none!important}}
+
 </style>
 </head>
 <body>
 <canvas id="contact-rain" aria-hidden="true"></canvas>
+<div id="crosshair" aria-hidden="true" hidden></div>
+<div id="idle-screen" aria-hidden="true" hidden><span>COMMLINK / IDLE · Move or press a key to resume</span></div>
 <main>
   <header>
-    <span class="brand">ROSHANRAVAN OS / CONTACT</span>
+    <span class="brand">ROSHANRAVAN OS / COMMLINK v2.0</span>
     <div class="fx-controls" id="fx-controls" role="group" aria-label="Terminal effects" hidden>
       <button class="fx-control" id="effects-toggle" type="button" aria-pressed="false">EFFECTS OFF</button>
+      <button class="fx-control" id="panic" type="button">PRO MODE</button>
       <button class="fx-control" id="sound-toggle" type="button" aria-pressed="false">SOUND OFF</button>
     </div>
   </header>
@@ -76,8 +156,10 @@ body.effects-on .purls a:hover,body.effects-on .purls a:focus-visible,body.effec
     <input class="email" id="email-address" type="text" aria-label="Email address" value="roshanravan@omg.lol" readonly spellcheck="false" autocomplete="off">
     <div class="actions">
       <a class="action primary" href="mailto:roshanravan@omg.lol">Send email</a>
+      <button class="action" id="reveal-email" type="button" hidden>Reveal email</button>
       <button class="action" id="copy-email" type="button" hidden>Copy email</button>
     </div>
+    <div id="packet-track" aria-hidden="true" hidden></div>
     <p id="copy-status" role="status" aria-live="polite"></p>
   </section>
   <div class="purl-groups">
@@ -108,6 +190,50 @@ body.effects-on .purls a:hover,body.effects-on .purls a:focus-visible,body.effec
       </ul>
     </section>
   </div>
+  <div class="commlink" id="commlink-modules" hidden>
+    <div id="access-granted" hidden>[ ACCESS GRANTED ] PUBLIC COMMUNICATION CHANNEL</div>
+    <div class="hud" id="visual-hud">
+      <section class="hud-panel" id="diamond-panel" aria-label="Holographic faceted diamond">
+        <h2>DIAMOND / WIREFRAME</h2><canvas id="diamond-canvas" aria-hidden="true"></canvas><p>Brilliant-cut geometry</p>
+      </section>
+      <section class="hud-panel" id="radar-panel" aria-label="Decorative project radar">
+        <h2>RADAR / NETWORK</h2><canvas id="radar-canvas" aria-hidden="true"></canvas><p>Simulated project nodes · not a live scan</p>
+      </section>
+    </div>
+    <details id="topology">
+      <summary>NETWORK TOPOLOGY</summary>
+      <div class="module"><div class="hub">ROSHANRAVAN OS</div><div class="network-line"></div><div class="network-bus"></div><div class="nodes" id="network-nodes"></div></div>
+    </details>
+    <details id="terminal-panel">
+      <summary>COMMAND TERMINAL</summary>
+      <div class="module">
+        <div id="terminal-log" role="log" aria-label="Terminal output" aria-live="polite">COMMLINK v2.0 · public session
+Type help for commands. Tab completes; ↑ / ↓ recalls history.</div>
+        <form id="terminal-form"><label for="terminal-command" aria-label="Command">$</label><input id="terminal-command" aria-label="Terminal command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help"><button type="submit">Execute</button></form>
+      </div>
+    </details>
+    <details id="diagnostics">
+      <summary>LOCAL SYSTEM DIAGNOSTICS</summary>
+      <div class="module"><p class="muted">Calculated in your browser. No diagnostics are transmitted.</p><dl id="diag-data"></dl></div>
+    </details>
+    <details id="customization">
+      <summary>COMMLINK SETTINGS</summary>
+      <div class="module controls-grid">
+        <label>Theme <select id="theme-select"><option value="matrix">Matrix</option><option value="cyberpunk">Cyberpunk</option><option value="red">Red Team</option><option value="amber">Amber CRT</option><option value="ghost">Ghost Protocol</option><option value="synthwave">Synthwave</option></select></label>
+        <label>Mode <select id="mode-select"><option value="matrix">Matrix</option><option value="red">Red Team</option><option value="ghost">Ghost</option><option value="nostromo">Nostromo</option><option value="cyberpunk">Cyberpunk</option><option value="diamond">Diamond</option><option value="professional">Professional</option><option value="overclock">Overclock</option><option value="custom">Custom</option></select></label>
+        <label><input type="checkbox" id="opt-diamond" checked> Holographic diamond</label>
+        <label><input type="checkbox" id="opt-radar" checked> Radar scanner</label>
+        <label><input type="checkbox" id="opt-topology" checked> Network topology</label>
+        <label><input type="checkbox" id="opt-brackets" checked> Target brackets</label>
+        <label><input type="checkbox" id="opt-crt"> Advanced CRT</label>
+        <label><input type="checkbox" id="opt-crosshair"> Cursor HUD</label>
+        <label><input type="checkbox" id="opt-idle"> Idle screensaver (60s)</label>
+        <label><input type="checkbox" id="opt-veil"> Scramble email visually</label>
+        <button type="button" id="reset-settings">Reset preferences</button>
+      </div>
+    </details>
+  </div>
+
   <footer><span>Farshid Roshanravan</span></footer>
 </main>
 <script>
@@ -116,13 +242,19 @@ body.effects-on .purls a:hover,body.effects-on .purls a:focus-visible,body.effec
   const email = document.getElementById('email-address');
   const button = document.getElementById('copy-email');
   const status = document.getElementById('copy-status');
+  const realAddress = email.value;
   button.hidden = false;
   button.addEventListener('click', async () => {
     try {
       if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(email.value);
+      await navigator.clipboard.writeText(realAddress);
       status.textContent = 'Email copied to clipboard.';
     } catch (_) {
+      email.value = realAddress;
+      email.classList.remove("veiled");
+      const reveal = document.getElementById("reveal-email");
+      reveal.textContent = "Hide email";
+      reveal.setAttribute("aria-pressed","true");
       email.focus();
       email.select();
       email.setSelectionRange(0, email.value.length);
@@ -245,8 +377,9 @@ body.effects-on .purls a:hover,body.effects-on .purls a:focus-visible,body.effec
       context.fillRect(0,0,width,height);
       context.globalCompositeOperation = 'source-over';
       context.font = '14px monospace';
+      const rainColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
       drops.forEach((drop,i) => {
-        context.fillStyle = Math.random()<.1 ? '#b0ffbf' : '#269f50';
+        context.fillStyle = Math.random()<.1 ? '#e8fff0' : rainColor;
         context.fillText(glyphs[Math.floor(Math.random()*glyphs.length)],i*drop.step,drop.y);
         drop.y += drop.step;
         if (drop.y>height+40 && Math.random()>.95) drop.y = -Math.random()*height*.25;
@@ -300,5 +433,105 @@ body.effects-on .purls a:hover,body.effects-on .purls a:focus-visible,body.effec
   updateSound();
 })();
 </script>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id), root=document.documentElement, body=document.body;
+const media=matchMedia('(prefers-reduced-motion: reduce)'), fine=matchMedia('(pointer:fine)');
+const keys=['diamond','radar','topology','brackets','crt','crosshair','idle','veil'];
+const defaults={theme:'matrix',mode:'matrix',diamond:true,radar:true,topology:true,brackets:true,crt:false,crosshair:false,idle:false,veil:false};
+const themes=['matrix','cyberpunk','red','amber','ghost','synthwave'];
+const modes={matrix:{},red:{theme:'red'},ghost:{theme:'ghost',diamond:false,radar:false},nostromo:{theme:'amber',crt:true,radar:false},cyberpunk:{theme:'cyberpunk',crosshair:true},diamond:{diamond:true,radar:false},professional:{theme:'ghost',diamond:false,radar:false,topology:false,brackets:false},overclock:{theme:'synthwave',crt:true,crosshair:true,idle:true}};
+const storage='roshanravan-commlink-v2'; let state={...defaults}, idleTimer=0, raf=0, last=0, lastDraw=0, angle=0, radarAngle=0;
+try{const s=JSON.parse(localStorage.getItem(storage)||'{}');if(s&&typeof s==='object'){if(themes.includes(s.theme))state.theme=s.theme;if(Object.hasOwn(modes,s.mode)||s.mode==='custom')state.mode=s.mode;keys.forEach(k=>{if(typeof s[k]==='boolean')state[k]=s[k]})}}catch{}
+const links=[...document.querySelectorAll('.purls a')], email=$('email-address'), realEmail=email.value, veilButton=$('reveal-email');
+const save=()=>{try{localStorage.setItem(storage,JSON.stringify(state))}catch{}};
+const motionOn=()=>body.classList.contains('effects-on')&&!media.matches&&state.mode!=='professional';
+const accent=()=>getComputedStyle(root).getPropertyValue('--accent').trim();
+const setEffects=on=>{if(!media.matches&&body.classList.contains('effects-on')!==on)$('effects-toggle').click()};
+function showEmail(reveal=false){
+ const hidden=state.veil&&!reveal; email.value=hidden?'••••••••••••@•••.•••':realEmail;
+ email.classList.toggle('veiled',hidden); veilButton.hidden=!state.veil; veilButton.textContent=hidden?'Reveal email':'Hide email'; veilButton.setAttribute('aria-pressed',String(!hidden)); 
+}
+veilButton.addEventListener('click',()=>showEmail(email.classList.contains('veiled')));
+function wake(){if(body.classList.contains('idle-active'))body.classList.remove('idle-active');$('idle-screen').hidden=true;clearTimeout(idleTimer);if(state.idle&&motionOn()&&!document.hidden)idleTimer=setTimeout(()=>{if(!motionOn()||document.hidden)return;body.classList.add('idle-active');$('idle-screen').hidden=false},60000)}
+function apply(){
+ root.dataset.theme=state.theme;document.querySelector('meta[name=theme-color]').content=getComputedStyle(root).getPropertyValue('--panel').trim();
+ body.classList.toggle('professional',state.mode==='professional');$('panic').textContent=state.mode==='professional'?'EXIT PRO MODE':'PRO MODE';
+ if(state.mode==='professional'){setEffects(false);if($('sound-toggle').getAttribute('aria-pressed')==='true')$('sound-toggle').click()}
+ $('theme-select').value=state.theme;$('mode-select').value=state.mode;keys.forEach(k=>$('opt-'+k).checked=state[k]);
+ for(const k of ['brackets','crt'])body.dataset[k]=String(state[k]);
+ $('diamond-panel').hidden=!state.diamond;$('radar-panel').hidden=!state.radar;$('visual-hud').hidden=!state.diamond&&!state.radar;
+ $('topology').hidden=!state.topology;$('access-granted').hidden=!motionOn();
+ $('crosshair').hidden=true;showEmail();save();wake();refreshGraphics();diagnostics();
+}
+function selectMode(mode){if(!Object.hasOwn(modes,mode))return false;state={...defaults,...modes[mode],mode};if(mode!=='professional')setEffects(true);apply();return true}
+$('theme-select').addEventListener('change',e=>{state.theme=e.target.value;state.mode='custom';apply()});
+$('mode-select').addEventListener('change',e=>{if(e.target.value==='custom'){state.mode='custom';apply()}else selectMode(e.target.value)});
+keys.forEach(k=>$('opt-'+k).addEventListener('change',e=>{state[k]=e.target.checked;state.mode='custom';apply()}));
+$('reset-settings').addEventListener('click',()=>{if($('sound-toggle').getAttribute('aria-pressed')==='true')$('sound-toggle').click();selectMode('matrix')});
+$('panic').addEventListener('click',()=>selectMode(state.mode==='professional'?'matrix':'professional'));
+let observedEffects=body.classList.contains('effects-on');new MutationObserver(()=>{const current=body.classList.contains('effects-on');if(current===observedEffects)return;observedEffects=current;if(state.mode==='professional'&&body.classList.contains('effects-on')){state.mode='custom';apply()}else{$('access-granted').hidden=!motionOn();$('crosshair').hidden=true;refreshGraphics();wake();diagnostics()}}).observe(body,{attributes:true,attributeFilter:['class']});
+media.addEventListener('change',()=>{refreshGraphics();wake();diagnostics()});
+document.addEventListener('visibilitychange',()=>{refreshGraphics();wake();diagnostics()});
+['pointerdown','keydown','touchstart','scroll'].forEach(event=>document.addEventListener(event,wake,{passive:true}));
+document.addEventListener('pointermove',e=>{if(body.classList.contains('idle-active'))wake();else if(state.idle&&motionOn())wake();const c=$('crosshair');if(motionOn()&&state.crosshair&&fine.matches){c.hidden=false;c.style.left=e.clientX+'px';c.style.top=e.clientY+'px'}else c.hidden=true},{passive:true});
+document.addEventListener('pointerleave',()=>{$('crosshair').hidden=true});
+new MutationObserver(()=>{if(!motionOn()||!$('copy-status').textContent.includes('copied'))return;const p=$('packet-track');p.hidden=false;p.style.animation='none';void p.offsetWidth;p.style.animation='';clearTimeout(p._timer);p._timer=setTimeout(()=>p.hidden=true,650)}).observe($('copy-status'),{childList:true,characterData:true,subtree:true});
+for(const section of document.querySelectorAll('.purl-groups section')){
+ const group=document.createElement('div');group.className='node-group';const label=document.createElement('strong');label.textContent=section.querySelector('h2').getAttribute('aria-label');group.append(label);
+ section.querySelectorAll('a').forEach(a=>group.append(a.cloneNode(true)));$('network-nodes').append(group)
+}
+// Canvas wireframe using crown, girdle, table and pavilion rings.
+const rings=[{r:.47,y:-.50},{r:.82,y:-.23},{r:1,y:0},{r:1,y:.055},{r:.52,y:.63},{r:0,y:1.03}];
+function setupCanvas(c){const rect=c.getBoundingClientRect();if(!rect.width||!rect.height)return null;const d=Math.min(devicePixelRatio||1,1.5),w=rect.width,h=rect.height;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const ctx=c.getContext('2d');if(!ctx)return null;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);return {ctx,w,h}}
+function diamond(){const v=setupCanvas($('diamond-canvas'));if(!v)return;const {ctx,w,h}=v;const s=Math.min(w,h)*.36, points=rings.map((r,j)=>Array.from({length:16},(_,i)=>{const a=i*Math.PI/8+angle+(j===1||j===4?Math.PI/16:0);const x=r.r*Math.cos(a),z=r.r*Math.sin(a),y=r.y;return [w/2+x*s,h/2+(y*.93+z*.27-.15)*s,z]}));
+ ctx.strokeStyle=accent();ctx.lineWidth=.9;const line=(a,b)=>{ctx.globalAlpha=(a[2]+b[2])/4+.57;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
+ points.forEach((ring,j)=>ring.forEach((p,i)=>{if(j!==5)line(p,ring[(i+1)%16]);if(j<5){line(p,points[j+1][i]);if(j!==2&&j!==4)line(p,points[j+1][(i+1)%16])}}));ctx.globalAlpha=1;
+}
+function radar(){const v=setupCanvas($('radar-canvas'));if(!v)return;const{ctx,w,h}=v,x=w/2,y=h/2,r=Math.min(w,h)*.44,c=accent();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=1;ctx.globalAlpha=.35;for(let i=1;i<=3;i++){ctx.beginPath();ctx.arc(x,y,r*i/3,0,Math.PI*2);ctx.stroke()}ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.stroke();ctx.globalAlpha=.16;ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,r,radarAngle-.75,radarAngle);ctx.closePath();ctx.fill();ctx.globalAlpha=.9;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+r*Math.cos(radarAngle),y+r*Math.sin(radarAngle));ctx.stroke();for(const [a,d] of [[.8,.7],[2.5,.55],[4.3,.82]]){ctx.globalAlpha=motionOn()?.45+.55*Math.max(0,Math.cos(a-radarAngle)):1;ctx.beginPath();ctx.arc(x+r*d*Math.cos(a),y+r*d*Math.sin(a),3,0,7);ctx.fill()}ctx.globalAlpha=1}
+function draw(){if(state.mode==='professional'||document.hidden)return;if(state.diamond)diamond();if(state.radar)radar()}
+function tick(t){raf=0;if(!motionOn()||document.hidden||(!state.diamond&&!state.radar))return;if(t-lastDraw>=55){const dt=Math.min(100,t-last||0);angle+=dt*.00065;radarAngle+=dt*.0013;last=t;lastDraw=t;draw()}raf=requestAnimationFrame(tick)}
+function refreshGraphics(){if(raf)cancelAnimationFrame(raf);raf=0;draw();if(motionOn()&&!document.hidden&&(state.diamond||state.radar)){last=performance.now();raf=requestAnimationFrame(tick)}}
+window.addEventListener('resize',()=>{refreshGraphics();diagnostics()});
+function diagnostics(){if(!$('diagnostics').open||document.hidden)return;const nav=performance.getEntriesByType('navigation')[0],motion=media.matches?'Reduced motion requested':'Normal motion';
+ const entries=[['Local time',new Date().toLocaleTimeString()],['UTC time',new Date().toISOString().slice(11,19)+' UTC'],['Connection',location.protocol==='https:'?'HTTPS':'Not HTTPS'],['Network',navigator.onLine?'Browser reports online':'Browser reports offline'],['Screen',screen.width+' × '+screen.height],['Viewport',innerWidth+' × '+innerHeight],['Page load',nav&&nav.loadEventEnd?Math.round(nav.loadEventEnd)+' ms':'Not available yet'],['Session uptime',Math.floor(performance.now()/1000)+' s'],['Canvas 2D',typeof CanvasRenderingContext2D!=='undefined'?'Supported':'Unavailable'],['Web Audio',window.AudioContext||window.webkitAudioContext?'Supported':'Unavailable'],['Clipboard API',navigator.clipboard?'Available':'Unavailable'],['Theme / mode',state.theme+' / '+state.mode],['Effects',motionOn()?'On':'Off'],['Motion',motion]];
+ const d=$('diag-data');d.replaceChildren();for(const [k,v] of entries){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;d.append(dt,dd)}}
+$('diagnostics').addEventListener('toggle',diagnostics);window.addEventListener('online',diagnostics);window.addEventListener('offline',diagnostics);setInterval(diagnostics,1000);
+// Fixed command allowlist; no evaluation or shell/network execution.
+const cmd=$('terminal-command'),log=$('terminal-log'),history=[];let position=0;
+const commandNames=['help','whoami','contact','projects','gaming','status','date','open','theme','mode','effects','sound','clear','sudo','hack','diamond','1337','panic'];
+const linkNames=Object.fromEntries(links.map(a=>[a.href.split('/').filter(Boolean).pop(),a.href]));
+function print(s){const line=document.createElement('div');line.textContent=s;log.append(line);while(log.children.length>120)log.firstElementChild.remove();log.scrollTop=log.scrollHeight}
+function run(raw){const [name,...args]=raw.trim().toLowerCase().split(/\s+/),arg=args.join(' ');if(!name)return;print('$ '+raw);
+ switch(name){
+ case 'help':print('help · whoami · contact · projects · gaming · status · date · open <link> · theme <name> · mode <name> · effects on/off · sound on/off · clear · panic\nThemes: '+themes.join(', ')+'\nModes: '+Object.keys(modes).join(', ')+'\nLinks: '+Object.keys(linkNames).join(', '));break;
+ case 'whoami':print('Guest session | Access level: PUBLIC');break;
+ case 'contact':print(realEmail);break;
+ case 'projects':print('MineralAtlas · WearCast — use open <link>.');break;
+ case 'gaming':print('OCCULTA1337 · Legendary Misfits — use open <link>.');break;
+ case 'status':print('Local interface ready | '+(navigator.onLine?'Online':'Offline')+' | '+state.theme+' | effects '+(motionOn()?'on':'off'));break;
+ case 'date':print(new Date().toLocaleString());break;
+ case 'open':if(Object.hasOwn(linkNames,arg)){print('Opening '+arg);location.assign(linkNames[arg])}else print('Choose: '+Object.keys(linkNames).join(', '));break;
+ case 'theme':if(themes.includes(arg)){state.theme=arg;state.mode='custom';apply();print('Theme: '+arg)}else print('Themes: '+themes.join(', '));break;
+ case 'mode':if(selectMode(arg))print('Mode: '+arg);else print('Modes: '+Object.keys(modes).join(', '));break;
+ case 'effects':if(['on','off'].includes(arg)){setEffects(arg==='on');print('Effects '+(motionOn()?'on':'off'))}else print('Usage: effects on/off');break;
+ case 'sound':if(['on','off'].includes(arg)){if(($('sound-toggle').getAttribute('aria-pressed')==='true')!==(arg==='on'))$('sound-toggle').click();print('Sound control: '+arg+' requested')}else print('Usage: sound on/off');break;
+ case 'clear':log.replaceChildren();break;
+ case 'sudo':print('ACCESS DENIED. Nice try, operator.');break;
+ case 'hack':print('The only thing worth hacking is your own limitations.');break;
+ case 'diamond':selectMode('diamond');print('Facets unlocked.');break;
+ case '1337':selectMode('overclock');print('Easter egg unlocked: OVERCLOCK.');break;
+ case 'panic':selectMode('professional');break;
+ default:print('Command not found. Type help.');
+ }}
+$('terminal-form').addEventListener('submit',e=>{e.preventDefault();const raw=cmd.value.trim();if(!raw)return;history.push(raw);if(history.length>100)history.shift();position=history.length;cmd.value='';run(raw)});
+cmd.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();position=Math.max(0,Math.min(history.length,position+(e.key==='ArrowUp'?-1:1)));cmd.value=history[position]||''}else if(e.key==='Tab'&&cmd.value.trim()){const parts=cmd.value.toLowerCase().split(' '),options=parts.length===1?commandNames:parts[0]==='theme'?themes:parts[0]==='mode'?Object.keys(modes):parts[0]==='open'?Object.keys(linkNames):[];const matches=options.filter(x=>x.startsWith(parts.at(-1)));if(matches.length===1){e.preventDefault();parts[parts.length-1]=matches[0];cmd.value=parts.join(' ')+(parts.length===1?' ':'')}}});
+const konami=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let seq=0;
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||e.repeat)return;const k=e.key.length===1?e.key.toLowerCase():e.key;seq=k===konami[seq]?seq+1:k===konami[0]?1:0;if(seq===konami.length){seq=0;selectMode('overclock');$('terminal-panel').open=true;print('KONAMI SEQUENCE ACCEPTED · OVERCLOCK unlocked.')}if(e.key==='Escape'&&body.classList.contains('idle-active'))wake()});
+$('commlink-modules').hidden=false;apply();
+})();
+</script>
 </body>
 </html>
+
