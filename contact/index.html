@@ -35,14 +35,41 @@ p{margin:0 0 16px}.muted{color:var(--muted)}
 .purls a:hover{background:#12351c;border-color:var(--accent);color:#d5ffdc}
 footer{border-top:1px solid var(--border);margin-top:28px;padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--muted)}
 @media(max-width:620px){.purl-groups{grid-template-columns:1fr;gap:4px}.actions>*{flex:1 1 145px}header{align-items:flex-start}.email{padding:12px}}
+
+/* Contact-only terminal effects. The homepage's Matrix settings are untouched. */
+#contact-rain{display:none;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.32}
+body.effects-on #contact-rain{display:block}
+main{position:relative;z-index:1;background:#07110b}
+body.effects-on main{background:repeating-linear-gradient(0deg,#07110bea 0px,#07110bea 3px,#0b1910ef 4px);box-shadow:0 0 38px #39ff1433}
+.fx-controls{display:flex;flex-wrap:wrap;gap:8px}
+.fx-controls[hidden]{display:none}
+.fx-control{font-family:inherit;font-size:.75rem;font-weight:700;line-height:1.3;min-height:36px;padding:7px 10px;border:1px solid var(--border);background:#08150c;color:var(--accent);cursor:pointer}
+.fx-control:hover{background:#12351c}
+.fx-control:disabled{cursor:default;color:var(--muted)}
+#boot-log{min-height:3.2em;margin:14px 0 -8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.76rem;line-height:1.6;color:var(--accent)}
+#boot-log[hidden]{display:none}
+#contact-cursor{display:none;font-size:.68em;vertical-align:.12em;margin-left:.12em}
+body.effects-on #contact-cursor{display:inline;animation:terminal-cursor 1.2s step-end infinite}
+body.effects-on .purls a,body.effects-on .action,body.effects-on .fx-control{transition:box-shadow .18s,border-color .18s,background-color .18s}
+body.effects-on .purls a:hover,body.effects-on .purls a:focus-visible,body.effects-on .action:hover,body.effects-on .fx-control:hover{border-color:var(--accent);box-shadow:0 0 14px #39ff1440,inset 0 0 12px #39ff1415}
+@media(hover:hover) and (pointer:fine){body.effects-on .purls a:hover{animation:terminal-glitch .18s ease-out 1}}
+@keyframes terminal-cursor{50%{opacity:0}}
+@keyframes terminal-glitch{0%{text-shadow:0 0 transparent}35%{text-shadow:1px 0 #75f7cc,-1px 0 #227e44;transform:translateX(1px)}70%{transform:translateX(-1px)}100%{transform:none;text-shadow:none}}
+@media(prefers-reduced-motion:reduce){#contact-rain,#contact-cursor,#boot-log{display:none!important}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<canvas id="contact-rain" aria-hidden="true"></canvas>
 <main>
   <header>
     <span class="brand">ROSHANRAVAN OS / CONTACT</span>
+    <div class="fx-controls" id="fx-controls" role="group" aria-label="Terminal effects" hidden>
+      <button class="fx-control" id="effects-toggle" type="button" aria-pressed="false">EFFECTS OFF</button>
+      <button class="fx-control" id="sound-toggle" type="button" aria-pressed="false">SOUND OFF</button>
+    </div>
   </header>
-  <h1>Contact</h1>
+  <div id="boot-log" aria-hidden="true" hidden></div>
+  <h1 aria-label="Contact"><span data-decrypt aria-hidden="true">Contact</span><span id="contact-cursor" aria-hidden="true">█</span></h1>
   <p class="muted">Farshid Roshanravan</p>
   <section aria-labelledby="email-heading">
     <h2 id="email-heading">Email</h2>
@@ -55,7 +82,7 @@ footer{border-top:1px solid var(--border);margin-top:28px;padding-top:14px;displ
   </section>
   <div class="purl-groups">
     <section aria-labelledby="personal-heading">
-      <h2 id="personal-heading">Personal</h2>
+      <h2 id="personal-heading" aria-label="Personal"><span data-decrypt aria-hidden="true">Personal</span></h2>
       <ul class="purls">
         <li><a href="https://roshanravan.url.lol/home">Home</a></li>
         <li><a href="https://roshanravan.url.lol/profile">Profile</a></li>
@@ -65,7 +92,7 @@ footer{border-top:1px solid var(--border);margin-top:28px;padding-top:14px;displ
       </ul>
     </section>
     <section aria-labelledby="software-heading">
-      <h2 id="software-heading">Software Projects</h2>
+      <h2 id="software-heading" aria-label="Software Projects"><span data-decrypt aria-hidden="true">Software Projects</span></h2>
       <ul class="purls">
         <li><a href="https://roshanravan.url.lol/mineralatlas">MineralAtlas</a></li>
         <li><a href="https://roshanravan.url.lol/mineralatlas-github">MineralAtlas GitHub</a></li>
@@ -74,7 +101,7 @@ footer{border-top:1px solid var(--border);margin-top:28px;padding-top:14px;displ
       </ul>
     </section>
     <section aria-labelledby="gaming-heading">
-      <h2 id="gaming-heading">Gaming</h2>
+      <h2 id="gaming-heading" aria-label="Gaming"><span data-decrypt aria-hidden="true">Gaming</span></h2>
       <ul class="purls">
         <li><a href="https://roshanravan.url.lol/occulta1337">OCCULTA1337</a></li>
         <li><a href="https://roshanravan.url.lol/misfits-discord">Legendary Misfits Discord</a></li>
@@ -109,6 +136,168 @@ footer{border-top:1px solid var(--border);margin-top:28px;padding-top:14px;displ
       }
     }
   });
+})();
+</script>
+
+<script>
+(() => {
+  'use strict';
+  const body = document.body;
+  const effects = document.getElementById('effects-toggle');
+  const sound = document.getElementById('sound-toggle');
+  const controls = document.getElementById('fx-controls');
+  const boot = document.getElementById('boot-log');
+  const canvas = document.getElementById('contact-rain');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const titles = Array.from(document.querySelectorAll('[data-decrypt]'), node => ({node, text:node.textContent}));
+  const glyphs = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモ';
+  const decryptGlyphs = '01ABCDEF#$%&@';
+  const bootText = '[ INIT ] Opening contact interface...\n[ OK ] Public links ready.';
+  const key = 'roshanravan-contact-effects';
+  let wanted = true, enabled = false, soundOn = false, audio = null;
+  let frame = 0, intro = 0, lastFrame = 0, started = 0, context = null, width = 0, height = 0, drops = [];
+  try { wanted = localStorage.getItem(key) !== 'off'; } catch (_) {}
+  try { context = canvas.getContext('2d'); } catch (_) {}
+  controls.hidden = false;
+
+  function tone(freq) {
+    if (!soundOn || !audio || audio.state !== 'running') return;
+    try {
+      const oscillator = audio.createOscillator(), gain = audio.createGain();
+      const now = audio.currentTime;
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(freq,now);
+      gain.gain.setValueAtTime(.0001,now);
+      gain.gain.exponentialRampToValueAtTime(.025,now+.008);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+.065);
+      oscillator.connect(gain); gain.connect(audio.destination);
+      oscillator.start(now); oscillator.stop(now+.07);
+    } catch (_) {}
+  }
+
+  function updateSound() {
+    sound.textContent = soundOn ? 'SOUND ON' : 'SOUND OFF';
+    sound.setAttribute('aria-pressed', String(soundOn));
+  }
+  sound.addEventListener('click', async () => {
+    if (soundOn) { soundOn = false; updateSound(); return; }
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) throw new Error('No audio support');
+      audio = audio || new Audio();
+      await audio.resume();
+      soundOn = audio.state === 'running';
+      updateSound();
+      if (soundOn) tone(620);
+    } catch (_) { soundOn = false; updateSound(); sound.textContent = 'SOUND UNAVAILABLE'; }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key.length === 1 || event.key === 'Enter') tone(460);
+  });
+  document.addEventListener('click', event => {
+    if (event.target.closest('a,button') && !event.target.closest('#sound-toggle')) tone(720);
+  });
+
+  function restoreIntro() {
+    if (intro) cancelAnimationFrame(intro);
+    intro = 0;
+    titles.forEach(({node,text}) => {node.textContent = text;});
+    boot.textContent = bootText;
+  }
+  function introFrame(now) {
+    intro = 0;
+    if (!enabled || document.hidden) { restoreIntro(); return; }
+    const elapsed = now - started;
+    const progress = Math.min(1, elapsed/700);
+    titles.forEach(({node,text}) => {
+      const count = Math.floor(text.length*progress);
+      node.textContent = Array.from(text,(ch,i) => i<count || ch===' ' ? ch : decryptGlyphs[Math.floor(Math.random()*decryptGlyphs.length)]).join('');
+    });
+    boot.textContent = bootText.slice(0, Math.floor(bootText.length*Math.min(1,elapsed/850)));
+    if (elapsed < 850) intro = requestAnimationFrame(introFrame);
+    else restoreIntro();
+  }
+  function startIntro() {
+    restoreIntro();
+    boot.textContent = '';
+    started = performance.now();
+    intro = requestAnimationFrame(introFrame);
+  }
+
+  function resizeRain() {
+    if (!context || !enabled) return;
+    width = window.innerWidth; height = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr);
+    context.setTransform(dpr,0,0,dpr,0,0);
+    const step = width < 620 ? 20 : 18;
+    drops = Array.from({length:Math.ceil(width/step)},() => ({y:Math.random()*height,step}));
+    context.clearRect(0,0,width,height);
+  }
+  function rainFrame(now) {
+    frame = 0;
+    if (!enabled || document.hidden || !context) return;
+    if (now-lastFrame >= 60) {
+      lastFrame = now;
+      context.globalCompositeOperation = 'destination-out';
+      context.fillStyle = 'rgba(0,0,0,.16)';
+      context.fillRect(0,0,width,height);
+      context.globalCompositeOperation = 'source-over';
+      context.font = '14px monospace';
+      drops.forEach((drop,i) => {
+        context.fillStyle = Math.random()<.1 ? '#b0ffbf' : '#269f50';
+        context.fillText(glyphs[Math.floor(Math.random()*glyphs.length)],i*drop.step,drop.y);
+        drop.y += drop.step;
+        if (drop.y>height+40 && Math.random()>.95) drop.y = -Math.random()*height*.25;
+      });
+    }
+    frame = requestAnimationFrame(rainFrame);
+  }
+  function stopRain() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    if (context) context.clearRect(0,0,width,height);
+  }
+  function resumeRain() {
+    if (!enabled || document.hidden || !context || frame) return;
+    resizeRain();
+    lastFrame = 0;
+    frame = requestAnimationFrame(rainFrame);
+  }
+  function applyEffects(animate) {
+    const next = wanted && !motion.matches;
+    const changed = next !== enabled;
+    enabled = next;
+    body.classList.toggle('effects-on',enabled);
+    effects.disabled = motion.matches;
+    effects.textContent = motion.matches ? 'EFFECTS: REDUCED MOTION' : enabled ? 'EFFECTS ON' : 'EFFECTS OFF';
+    effects.setAttribute('aria-pressed',String(enabled));
+    boot.hidden = !enabled;
+    if (!enabled) { stopRain(); restoreIntro(); }
+    else {
+      resumeRain();
+      if (animate && changed && !document.hidden) startIntro();
+      else if (!intro) restoreIntro();
+    }
+  }
+  effects.addEventListener('click', () => {
+    wanted = !wanted;
+    try { localStorage.setItem(key,wanted?'on':'off'); } catch (_) {}
+    applyEffects(true);
+  });
+  const motionChanged = () => applyEffects(false);
+  if (motion.addEventListener) motion.addEventListener('change',motionChanged);
+  else if (motion.addListener) motion.addListener(motionChanged);
+  window.addEventListener('resize',resizeRain);
+  document.addEventListener('visibilitychange',() => {
+    if (document.hidden) {stopRain();restoreIntro();}
+    else resumeRain();
+  });
+  window.addEventListener('pagehide',() => {stopRain();restoreIntro();});
+  window.addEventListener('pageshow',resumeRain);
+  applyEffects(true);
+  updateSound();
 })();
 </script>
 </body>
