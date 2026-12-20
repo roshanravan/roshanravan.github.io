@@ -133,9 +133,26 @@ body.professional .hud,body.professional #topology,body.professional #terminal-p
 @media(max-width:620px){.hud{gap:8px}.hud-panel{padding:8px}#diamond-canvas,#radar-canvas{height:115px}#terminal-form{flex-wrap:wrap}.commlink .module{padding:10px}#topology .nodes{gap:4px}.node-group a{font-size:.68rem;padding:8px 3px}}
 @media(prefers-reduced-motion:reduce){#crosshair,#packet-track,#idle-screen{display:none!important}}
 
+
+/* Original local terminal activity visualizer, inspired by Genact. */
+#contact-activity{display:none;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:var(--activity-opacity,.65)}
+body.effects-on[data-background=genact] #contact-activity,body.effects-on[data-background=hybrid] #contact-activity{display:block}
+body.effects-on[data-background=genact] #contact-rain,body.effects-on[data-background=none] #contact-rain{display:none}
+body.effects-on[data-background=hybrid] #contact-activity{opacity:calc(var(--activity-opacity,.65) * .75)}
+body.idle-active #contact-activity{z-index:9}
+body.effects-on:is([data-background=genact],[data-background=hybrid]) main{background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--panel) 94%,transparent) 0 3px,color-mix(in srgb,var(--panel) 92%,var(--accent)) 4px)}
+#background-options{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:6px 14px;border:1px solid var(--border);padding:12px;min-width:0}
+#background-options legend{color:var(--accent);padding:0 6px}
+#background-options label{align-items:center}
+#background-options input[type=range]{flex:1;min-width:75px;min-height:32px;accent-color:var(--accent);padding:0}
+#background-options output{font-size:.8rem;min-width:40px;text-align:right}
+#background-options .background-note{grid-column:1/-1;font-size:.76rem;margin:0;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){#contact-activity{display:none!important}}
+
 </style>
 </head>
-<body>
+<body data-background="genact">
+<canvas id="contact-activity" aria-hidden="true"></canvas>
 <canvas id="contact-rain" aria-hidden="true"></canvas>
 <div id="crosshair" aria-hidden="true" hidden></div>
 <div id="idle-screen" aria-hidden="true" hidden><span>COMMLINK / IDLE · Move or press a key to resume</span></div>
@@ -229,7 +246,17 @@ Type help for commands. Tab completes; ↑ / ↓ recalls history.</div>
         <label><input type="checkbox" id="opt-crosshair"> Cursor HUD</label>
         <label><input type="checkbox" id="opt-idle"> Idle screensaver (60s)</label>
         <label><input type="checkbox" id="opt-veil"> Scramble email visually</label>
-        <button type="button" id="reset-settings">Reset preferences</button>
+        <fieldset id="background-options">
+<legend>Background</legend>
+<label>Style <select id="background-mode"><option value="genact">Genact-style terminal</option><option value="matrix">Matrix rain</option><option value="hybrid">Hybrid</option><option value="none">None</option></select></label>
+<label>Activity <select id="background-module"><option value="random">Random rotation</option><option value="boot">Boot log</option><option value="compile">Compilation</option><option value="memory">Memory dump</option><option value="network">Network log</option><option value="packages">Package manager</option><option value="build">Container build</option></select></label>
+<label>Opacity <input type="range" id="background-opacity" min="15" max="85" step="5" value="65"><output id="background-opacity-value">65%</output></label>
+<label>Speed <input type="range" id="background-speed" min="1" max="5" value="3"><output id="background-speed-value">3/5</output></label>
+<label>Font size <input type="range" id="background-font" min="10" max="18" value="13"><output id="background-font-value">13px</output></label>
+<label>Rotation <select id="background-rotation"><option value="10">10 seconds</option><option value="20" selected>20 seconds</option><option value="40">40 seconds</option><option value="60">60 seconds</option></select></label>
+<p class="background-note">Decorative simulations inspired by <a href="https://github.com/svenstaro/genact" target="_blank" rel="noopener noreferrer">Genact</a>. No commands, network requests or system scans are executed.</p>
+</fieldset>
+<button type="button" id="reset-settings">Reset preferences</button>
       </div>
     </details>
   </div>
@@ -357,8 +384,9 @@ Type help for commands. Tab completes; ↑ / ↓ recalls history.</div>
     intro = requestAnimationFrame(introFrame);
   }
 
+  function matrixWanted(){return ['matrix','hybrid'].includes(body.dataset.background);}
   function resizeRain() {
-    if (!context || !enabled) return;
+    if (!context || !enabled || !matrixWanted()) return;
     width = window.innerWidth; height = window.innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr);
@@ -369,7 +397,7 @@ Type help for commands. Tab completes; ↑ / ↓ recalls history.</div>
   }
   function rainFrame(now) {
     frame = 0;
-    if (!enabled || document.hidden || !context) return;
+    if (!enabled || document.hidden || !context || !matrixWanted()) return;
     if (now-lastFrame >= 60) {
       lastFrame = now;
       context.globalCompositeOperation = 'destination-out';
@@ -393,7 +421,7 @@ Type help for commands. Tab completes; ↑ / ↓ recalls history.</div>
     if (context) context.clearRect(0,0,width,height);
   }
   function resumeRain() {
-    if (!enabled || document.hidden || !context || frame) return;
+    if (!enabled || document.hidden || !context || frame || !matrixWanted()) return;
     resizeRain();
     lastFrame = 0;
     frame = requestAnimationFrame(rainFrame);
@@ -429,6 +457,7 @@ Type help for commands. Tab completes; ↑ / ↓ recalls history.</div>
   });
   window.addEventListener('pagehide',() => {stopRain();restoreIntro();});
   window.addEventListener('pageshow',resumeRain);
+  document.addEventListener('commlink-background-change',()=>{stopRain();resumeRain();});
   applyEffects(true);
   updateSound();
 })();
@@ -530,6 +559,90 @@ cmd.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.
 const konami=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let seq=0;
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||e.repeat)return;const k=e.key.length===1?e.key.toLowerCase():e.key;seq=k===konami[seq]?seq+1:k===konami[0]?1:0;if(seq===konami.length){seq=0;selectMode('overclock');$('terminal-panel').open=true;print('KONAMI SEQUENCE ACCEPTED · OVERCLOCK unlocked.')}if(e.key==='Escape'&&body.classList.contains('idle-active'))wake()});
 $('commlink-modules').hidden=false;apply();
+})();
+</script>
+<script>
+
+(() => {
+'use strict';
+const $=id=>document.getElementById(id),body=document.body,canvas=$('contact-activity'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+const initial={mode:'genact',module:'random',opacity:65,speed:3,font:13,rotation:20};
+const storage='roshanravan-commlink-background-v1', modules=['boot','compile','memory','network','packages','build'];
+const names={boot:'BOOT LOG',compile:'COMPILATION',memory:'MEMORY DUMP',network:'NETWORK LOG',packages:'PACKAGE MANAGER',build:'CONTAINER BUILD'};
+let prefs={...initial}, ctx=null, timer=0, panels=[], width=0,height=0,rowHeight=0,pageActive=true, color='';
+try{const p=JSON.parse(localStorage.getItem(storage)||'null');if(p&&typeof p==='object'){
+if(['genact','matrix','hybrid','none'].includes(p.mode))prefs.mode=p.mode;
+if(['random',...modules].includes(p.module))prefs.module=p.module;
+for(const [k,min,max] of [['opacity',15,85],['speed',1,5],['font',10,18]])if(Number.isInteger(p[k])&&p[k]>=min&&p[k]<=max)prefs[k]=p[k];
+if([10,20,40,60].includes(p.rotation))prefs.rotation=p.rotation;
+}}catch{}
+try{ctx=canvas.getContext('2d')}catch{}
+const choose=a=>a[Math.floor(Math.random()*a.length)], digits='0123456789abcdef', hex=n=>Array.from({length:n},()=>choose(digits)).join('');
+const rand=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
+const active=()=>pageActive&&!document.hidden&&!motion.matches&&body.classList.contains('effects-on')&&!body.classList.contains('professional')&&['genact','hybrid'].includes(prefs.mode)&&!!ctx;
+let moduleOrder=[...modules];
+const moduleFor=i=>prefs.module==='random'?moduleOrder[i%moduleOrder.length]:prefs.module;
+const clocks=()=>new Date().toLocaleTimeString('en-GB',{hour12:false});
+function line(p){
+ p.seq++;
+ const seq=String(p.seq).padStart(4,'0'), stamp=clocks();
+ switch(p.module){
+ case 'boot':return '['+String(p.seq/10).padStart(7,'0')+'] '+choose(['INIT',' OK ','INFO','SYNC'])+'  '+choose(['virtual console','display buffer','scheduler','session bus','render pipeline','local cache','event queue'])+' '+choose(['ready','initialized','online','loaded']);
+ case 'compile':return '  '+choose(['CC','CXX','LINK','CHECK','BUILD'])+'  src/'+choose(['render','core','buffer','console','ui','session','parser','runtime'])+'_'+rand(1,99)+choose(['.rs','.c','.o'])+'  '+choose(['[ OK ]','...','done']);
+ case 'memory':return (p.seq*16).toString(16).padStart(8,'0')+'  '+Array.from({length:12},()=>hex(2)).join(' ')+'  |'+Array.from({length:7},()=>choose('..:aZx_')).join('')+'|';
+ case 'network':return stamp+'  SIM-'+rand(1,9)+'  '+choose(['RX','TX','ACK','SYNC'])+'  frame='+hex(6)+'  '+rand(32,1500)+'B  '+choose(['queued','ok','buffered']);
+ case 'packages':return '  '+choose(['Resolve','Verify','Extract','Install','Cache'])+'  '+choose(['terminal-ui','render-core','console-kit','glyph-cache','local-runtime'])+' v'+rand(1,9)+'.'+rand(0,9)+'.'+rand(0,9)+'  '+rand(1,100)+'%';
+ default:return '#'+seq+'  ['+rand(1,8)+'/8] '+choose(['COPY local/assets','RUN virtual build','VERIFY layer','EXPORT image','CACHE buffer'])+'  sha:'+hex(8)+'  '+choose(['DONE','CACHED','OK']);
+ }
+}
+function makePanel(x,y,w,h,i){const p={x,y,w,h,module:moduleFor(i),seq:0,lines:[],next:performance.now()+prefs.rotation*1000+rand(0,5000),capacity:Math.max(1,Math.floor((h-42)/rowHeight))};for(let j=0;j<p.capacity;j++)p.lines.push(line(p));return p}
+function resize(){
+ if(!ctx)return; width=innerWidth;height=innerHeight;const dpr=Math.min(devicePixelRatio||1,1.5);
+ canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ moduleOrder=[...modules];for(let i=moduleOrder.length-1;i>0;i--){const j=rand(0,i);[moduleOrder[i],moduleOrder[j]]=[moduleOrder[j],moduleOrder[i]]}
+ rowHeight=Math.round(prefs.font*1.46);const cols=width<640?1:width<1150?2:3, rows=height>=650?2:1,pad=10;panels=[];
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const w=(width-pad*(cols+1))/cols,h=(height-pad*(rows+1))/rows;panels.push(makePanel(pad+x*(w+pad),pad+y*(h+pad),w,h,panels.length))}
+}
+function draw(){
+ if(!ctx)return;ctx.clearRect(0,0,width,height);const now=performance.now();color=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#55ef82';
+ for(const p of panels){
+  if(prefs.module==='random'&&now>=p.next){p.module=choose(modules.filter(m=>m!==p.module));p.seq=0;p.lines=['[ SIMULATION ] '+names[p.module]];p.next=now+prefs.rotation*1000}
+  p.lines.push(line(p));if(p.lines.length>p.capacity)p.lines.shift();
+  ctx.save();ctx.beginPath();ctx.rect(p.x,p.y,p.w,p.h);ctx.clip();
+  ctx.strokeStyle=color;ctx.globalAlpha=.28;ctx.strokeRect(p.x+.5,p.y+.5,p.w-1,p.h-1);
+  ctx.fillStyle=color;ctx.font='bold '+prefs.font+'px monospace';ctx.globalAlpha=.72;ctx.fillText('● '+names[p.module]+'  // SIM',p.x+12,p.y+22);
+  ctx.beginPath();ctx.moveTo(p.x,p.y+30);ctx.lineTo(p.x+p.w,p.y+30);ctx.stroke();
+  ctx.font=prefs.font+'px monospace';ctx.textBaseline='top';
+  p.lines.forEach((text,i)=>{ctx.globalAlpha=i===p.lines.length-1?.95:.48+.36*i/Math.max(1,p.lines.length-1);ctx.fillText(text,p.x+12,p.y+38+i*rowHeight)});
+  ctx.restore();
+ }
+}
+function stop(){clearTimeout(timer);timer=0}
+function tick(){timer=0;if(!active())return;draw();timer=setTimeout(tick,[850,520,300,170,90][prefs.speed-1])}
+function refresh(rebuild=false){stop();if(!active()){if(ctx)ctx.clearRect(0,0,width,height);return}if(rebuild||!panels.length)resize();tick()}
+function updateControls(){
+ for(const key of Object.keys(initial))$('background-'+key).value=String(prefs[key]);
+ $('background-opacity-value').textContent=prefs.opacity+'%';$('background-speed-value').textContent=prefs.speed+'/5';$('background-font-value').textContent=prefs.font+'px';
+ for(const k of ['module','opacity','speed','font','rotation'])$('background-'+k).disabled=!['genact','hybrid'].includes(prefs.mode)||(k==='rotation'&&prefs.module!=='random');
+}
+function apply(rebuild=true){
+ body.dataset.background=prefs.mode;body.style.setProperty('--activity-opacity',String(prefs.opacity/100));updateControls();
+ try{localStorage.setItem(storage,JSON.stringify(prefs))}catch{}
+ document.dispatchEvent(new Event('commlink-background-change'));lastActive=active();refresh(rebuild);
+}
+for(const key of Object.keys(initial)){
+ const el=$('background-'+key);el.addEventListener(el.type==='range'?'input':'change',()=>{
+ prefs[key]=typeof initial[key]==='number'?Number(el.value):el.value;apply(['mode','font','module','rotation'].includes(key));
+ });
+}
+$('reset-settings').addEventListener('click',()=>{prefs={...initial};apply()});
+let lastActive=active();
+new MutationObserver(()=>{const next=active();if(next!==lastActive){lastActive=next;refresh()}}).observe(body,{attributes:true,attributeFilter:['class']});
+document.addEventListener('visibilitychange',()=>{lastActive=active();refresh()});
+window.addEventListener('pagehide',()=>{pageActive=false;stop()});window.addEventListener('pageshow',()=>{pageActive=true;refresh()});
+window.addEventListener('resize',()=>refresh(true));
+if(motion.addEventListener)motion.addEventListener('change',()=>refresh());else if(motion.addListener)motion.addListener(()=>refresh());
+apply();
 })();
 </script>
 </body>
