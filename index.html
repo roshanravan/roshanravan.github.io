@@ -53,16 +53,77 @@ let rainbowFrame=0;
 function theme(name){if(!Object.prototype.hasOwnProperty.call(themes,name))return false;cancelAnimationFrame(rainbowFrame);canvas.style.filter=name==='classic'?'':name==='diamond'?'grayscale(1) brightness(1.5)':name==='rainbow'?'':('hue-rotate('+themes[name]+'deg)');if(name==='rainbow'){if(reduced)canvas.style.filter='hue-rotate(120deg)';else {const spin=t=>{canvas.style.filter='hue-rotate('+(t/35%360)+'deg)';rainbowFrame=requestAnimationFrame(spin)};rainbowFrame=requestAnimationFrame(spin)}}select.value=name;try{localStorage.setItem('mx-theme',name)}catch(e){}return true}
 try{theme(localStorage.getItem('mx-theme')||'classic')}catch(e){}
 select.onchange=()=>theme(select.value);$('mx-reset').onclick=()=>theme('classic');$('mx-settings').onclick=()=>{config.hidden=!config.hidden};$('mx-full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){print('Fullscreen unavailable in this browser.')}};
-const help=['NAVIGATION: whoami, diagnostics, projects, now, contact, status, mineralatlas, wearcast, occulta1337, 1337','SYSTEM: neofetch, ls, date, ping, scan, network, config, theme, rain, play, pause, restart, auto, clear, exit','EXTRAS: matrix, fortune, oracle, morpheus, vault, unlock, rabbit, diamond, 42, sudo, redpill, bluepill','THEMES: theme classic | cyberpunk | ice | amber | red | diamond | rainbow | purple','Use Up/Down to recall commands.'].join('\n');
+const help=['NAVIGATION: whoami, diagnostics, projects, now, contact, status, mineralatlas, wearcast, occulta1337, 1337','SYSTEM: neofetch, ls, date, ping, scan, network, config, theme, rain, play, pause, restart, auto, clear, exit','EXTRAS: matrix, fortune, oracle, morpheus, vault, unlock, rabbit, diamond, 42, sudo, redpill, bluepill','THEMES: theme classic | cyberpunk | ice | amber | red | diamond | rainbow | purple','Use Up/Down to recall commands.','[ HINT ] Not every command is listed here. Curiosity may unlock something unexpected.'].join('\n');
 function print(msg){log.textContent=(log.textContent+'\n'+msg).slice(-12000);log.scrollTop=log.scrollHeight}
 function rain(mode){window.dispatchEvent(new CustomEvent('matrix-control',{detail:mode}));const st=window.matrixRainStatus?.();print(st?'Rain: '+st.mode+' | running: '+st.running+' | reduced motion: '+st.reducedMotion:'Rain engine not ready. Refresh and retry.')}
 for(const mode of ['play','pause','restart','auto']) $('mx-'+mode).onclick=()=>rain(mode);
 const viewport=window.visualViewport;
 function fit(){const h=viewport?viewport.height:window.innerHeight;const offset=viewport?Math.max(0,window.innerHeight-h-viewport.offsetTop):0;root.style.bottom=(16+offset)+'px';panel.style.maxHeight=Math.max(80,h-32)+'px';}
 if(viewport){viewport.addEventListener('resize',fit);viewport.addEventListener('scroll',fit)}window.addEventListener('resize',fit);fit();
+// Local-only Easter eggs. These are text simulations, never shell commands.
+const secretReplies=Object.freeze({
+  "sudo su": "Access denied. Your ambition has been acknowledged.",
+  "hack": "Hacking the hacker? Interesting strategy.",
+  "root": "Privilege escalation failed. Curiosity acknowledged.",
+  "nmap": "[ SIMULATION ] Scan complete. One curious human detected. No network request was made.",
+  "exploit": "Vulnerability detected: human curiosity.",
+  "rm -rf /": "Self-destruct request denied. I like this website.",
+  "password": "Did you seriously think it would be that easy?",
+  "escape": "There is no escape. (But exit closes this terminal.)",
+  "thehiddenelite": "You have found what was meant to remain hidden.",
+  "anonymous": "Identity is optional. Curiosity is mandatory.",
+  "classified": "Clearance level insufficient.",
+  "truth": "Everything is data. Interpretation is the vulnerability.",
+  "freedom": "Think independently. Question everything.",
+  "godmode": "Even administrators have limitations.",
+  "followthewhiterabbit": "The rabbit has been expecting you.",
+  "gemologist": "In a world full of imitations, authenticity is priceless.",
+  "nyc": "The city never sleeps. Neither does this server.",
+  "coffee": "ERROR: Caffeine levels critically low.",
+  "sleep": "Sleep is a temporary system shutdown.",
+  "ooda": "Observe. Orient. Decide. Act. Repeat.",
+  "gtfo": "GO TO THE FUCKING OBJECTIVE. — OCCULTA1337",
+  "misfits": "Individually questionable. Collectively dangerous.",
+  "fingerprint": "Fingerprint detected on your screen. Clean it. (Just kidding: no sensor access.)",
+  "bitcoin": "Simulated wallet balance: 0.00000000 BTC. Nice try.",
+  "make me a sandwich": "Permission denied.",
+  "sudo make me a sandwich": "Sandwich generation initiated. 🥪",
+  "hello world": "Hello, curious human.",
+  "knock knock": "Who's there?",
+  "reboot": "Have you tried turning yourself off and on again?",
+  "ai": "Artificial intelligence. Natural stupidity. Both detected.",
+  "blackbox": "[ SIMULATION ] Undocumented protocol detected\n[ OK ] Decrypting fictional archive...\n[ OK ] Curiosity verified\n\nACCESS LEVEL: CURIOUS HUMAN\n\nYou weren't supposed to find this.\nBut I'm glad you did.",
+  "red pill": "REALITY CHECK INITIATED...\n\nSystem integrity: UNKNOWN\nPerception: SUBJECTIVE\nFree will: UNDER INVESTIGATION\n\nWelcome to the other side. Type redpill to open diagnostics.",
+  "ghost": "Searching for fictional ghost process...\nProcess found.\nProcess disappeared.\n\nSome things are better left unseen.",
+  "there is no spoon": "ACCESS GRANTED. Secret discovered. Curiosity is the key."
+});
+const secretKeys=Object.keys(secretReplies), discovered=new Set();
+try {
+  const saved=JSON.parse(localStorage.getItem('mx-secret-discoveries-v1')||'[]');
+  if(Array.isArray(saved)) for(const key of saved) if(secretKeys.includes(key)) discovered.add(key);
+}catch(e){}
+const achievements=[[1,'Curious Human'],[5,'Script Kiddie'],[10,'The Analyst'],[20,'Ghost Operator'],[secretKeys.length,'The Hidden Elite']];
+let secretTimer=0;
+const cinematic=new Set(['blackbox','red pill','ghost']);
+function secretReply(cmd,raw){
+  const previous=discovered.size;
+  discovered.add(cmd);
+  try{localStorage.setItem('mx-secret-discoveries-v1',JSON.stringify([...discovered]))}catch(e){}
+  const earned=achievements.filter(([count])=>previous<count&&discovered.size>=count).map(([,name])=>'[ ACHIEVEMENT UNLOCKED ] '+name);
+  const output=secretReplies[cmd]+(earned.length?'\n\n'+earned.join('\n'):'');
+  if(reduced||matchMedia('(prefers-reduced-motion: reduce)').matches||!cinematic.has(cmd)){print('> '+raw+'\n'+output);return}
+  print('> '+raw);
+  const parts=output.split('\n');let i=0;
+  function step(){print(parts[i++]);if(i<parts.length)secretTimer=setTimeout(step,110)}
+  step();
+}
+function showSecrets(raw){
+  const rank=achievements.filter(([count])=>discovered.size>=count).at(-1)?.[1]||'Unranked';
+  print('> '+raw+'\n[ SECRET DISCOVERY ] '+discovered.size+'/'+secretKeys.length+'\nRank: '+rank+'\nKeep exploring. No command list will be revealed.');
+}
 const history=[];let pos=0;
-function run(raw){const cmd=raw.trim().toLowerCase();if(!cmd)return;clearTimeout(timer);beep();history.push(raw);pos=history.length;if(Object.prototype.hasOwnProperty.call(routes,cmd)){location.href=routes[cmd];return}if(['play','pause','restart','auto'].includes(cmd)){rain(cmd);return}if(cmd==='rain'){const st=window.matrixRainStatus?.();print(st?JSON.stringify(st):'Rain engine not ready.');return}if(cmd==='exit'){hide(true);return}if(cmd==='clear'){log.textContent='';return}if(cmd==='config'||cmd==='theme'){config.hidden=false;print('Select a Matrix theme or type theme classic.');return}if(cmd.startsWith('theme ')){print(theme(cmd.slice(6).trim())?'Theme applied.':'Unknown theme. Type help.');return}
-const replies={help,neofetch:'ROSHANRAVAN OS 2.0.3\nHost: GitHub Pages\nEngine: original Matrix canvas\nShell: simulated browser terminal\nUser: Guest',ls:'profile/  hack/  now/  contact/  status/\nGitHub: MineralAtlas, WearCast',date:new Date().toLocaleString(),ping:'PONG (simulation; no network request)',scan:'[ OK ] Terminal loaded\n[ '+(canvas?'OK':'FAIL')+' ] Canvas element\nBrowser online flag: '+navigator.onLine+'\nLocal checks only.',network:'Browser online flag: '+navigator.onLine+'\nSimulated node: MATRIX → GATEWAY → IDENTITY',matrix:'Follow the white rabbit. There is no spoon.',fortune:'Curiosity is a lifelong occupation.',oracle:'The choice is yours. What will you discover?',morpheus:'The red pill opens diagnostics. The blue pill returns home.',vault:'Digital vault locked. Hint: there is no spoon.',unlock:'Hint: there is no spoon.',rabbit:'You found the white rabbit. Try vault.',diamond:'    /\\\\\n   /__\\\\\n   \\\\  /\n    \\\\/\nJewelry by Profession. Geek by Passion.',42:'The answer to life, the universe and everything.',sudo:'Nice try. The Matrix has no root access.','there is no spoon':'ACCESS GRANTED. Secret discovered. Curiosity is the key.'};print('> '+raw+'\n'+(Object.prototype.hasOwnProperty.call(replies,cmd)?replies[cmd]:'Unknown command. Type help.'))}
+function run(raw){const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd)return;clearTimeout(timer);clearTimeout(secretTimer);beep();history.push(raw);pos=history.length;if(Object.prototype.hasOwnProperty.call(routes,cmd)){location.href=routes[cmd];return}if(['play','pause','restart','auto'].includes(cmd)){rain(cmd);return}if(cmd==='rain'){const st=window.matrixRainStatus?.();print(st?JSON.stringify(st):'Rain engine not ready.');return}if(cmd==='exit'){print('There is no escape. Just kidding. Closing terminal.');hide(true);return}if(cmd==='clear'){log.textContent='';return}if(cmd==='secrets'){showSecrets(raw);return}if(Object.prototype.hasOwnProperty.call(secretReplies,cmd)){secretReply(cmd,raw);return}if(cmd==='config'||cmd==='theme'){config.hidden=false;print('Select a Matrix theme or type theme classic.');return}if(cmd.startsWith('theme ')){print(theme(cmd.slice(6).trim())?'Theme applied.':'Unknown theme. Type help.');return}
+const replies={help,neofetch:'ROSHANRAVAN OS 2.0.3\nHost: GitHub Pages\nEngine: original Matrix canvas\nShell: simulated browser terminal\nUser: Guest',ls:'profile/  hack/  now/  contact/  status/\nGitHub: MineralAtlas, WearCast',date:new Date().toLocaleString(),ping:'PONG. Still alive. Unfortunately for some. (Simulation; no network request)',scan:'[ OK ] Terminal loaded\n[ '+(canvas?'OK':'FAIL')+' ] Canvas element\nBrowser online flag: '+navigator.onLine+'\nLocal checks only.',network:'Browser online flag: '+navigator.onLine+'\nSimulated node: MATRIX → GATEWAY → IDENTITY',matrix:'Follow the white rabbit. There is no spoon.',fortune:'Curiosity is a lifelong occupation.',oracle:'The choice is yours. What will you discover?',morpheus:'The red pill opens diagnostics. The blue pill returns home.',vault:'Digital vault locked. Hint: there is no spoon.',unlock:'Hint: there is no spoon.',rabbit:'You found the white rabbit. Try vault.',diamond:'    /\\\\\n   /__\\\\\n   \\\\  /\n    \\\\/\nJewelry by Profession. Geek by Passion.\nCarbon under pressure becomes extraordinary. So do people.',42:'The answer is correct. The question remains unknown.',sudo:'Nice try. You\'re not root. The Matrix has no root access.'};print('> '+raw+'\n'+(Object.prototype.hasOwnProperty.call(replies,cmd)?replies[cmd]:'Unknown command. Type help.'))}
 $('mx-help').onclick=()=>run('help');$('mx-form').addEventListener('submit',e=>{e.preventDefault();const raw=input.value;input.value='';run(raw)});input.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();pos=Math.max(0,Math.min(history.length,pos+(e.key==='ArrowUp'?-1:1)));input.value=history[pos]||''}});
 document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||/INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target.tagName)||e.target.isContentEditable)return;if(e.key==='Escape'&&!panel.hidden){hide(false);return}if(panel.hidden)return;if(e.key.toLowerCase()==='d')location.href='./hack/';if(e.key.toLowerCase()==='p')location.href='./profile/'});
 let state;try{state=sessionStorage.getItem('mx-terminal-state')}catch(e){}root.hidden=false;if(state==='closed')hide(false);else if(state==='open'||reduced)open(false);else setTimeout(()=>{if(panel.hidden&& !started){let s;try{s=sessionStorage.getItem('mx-terminal-state')}catch(e){}if(s!=='closed')open(false)}},4000);
