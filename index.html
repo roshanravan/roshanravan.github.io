@@ -22,17 +22,67 @@ canvas { display:block; width:100%; height:100%; }
 #mx-panel{pointer-events:auto;background:repeating-linear-gradient(0deg,#07110bee 0px,#07110bee 3px,#102017ee 4px);border:1px solid #29b85a;box-shadow:0 0 18px #39ff1433;padding:12px;max-height:calc(100dvh - 90px);overflow:auto}
 #mx-head{display:flex;align-items:center;gap:6px;border-bottom:1px solid #286b3e;padding-bottom:8px}#mx-head strong{flex:1}#mx-log{max-height:200px;overflow:auto;white-space:pre-wrap;min-height:76px;overflow-wrap:anywhere;margin:10px 0}#mx-access a{display:block;border:1px solid #286b3e;padding:8px;margin:6px 0;text-decoration:none}#mx-config{margin:8px 0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}#mx-form{display:flex;gap:5px;margin-top:10px}#mx-form input{min-width:0;flex:1}#mx-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;border-top:1px solid #286b3e;padding-top:8px;font-size:11px}#mx-launch{pointer-events:auto;display:block;margin-left:auto;box-shadow:0 0 12px #39ff1433}#mx-cursor,#mx-dot{animation:mx-blink 1.3s steps(2,start) infinite}@keyframes mx-blink{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){#mx-cursor,#mx-dot{animation:none}}@media(max-width:480px){#mx-access{bottom:16px;right:10px;width:min(340px,calc(100vw - 20px))}#mx-panel{max-height:calc(100dvh - 100px)}}
 @media(max-width:600px){#mx-access{font-size:12px;line-height:1.35;right:10px;width:min(340px,calc(100vw - 20px))}#mx-panel{padding:10px;overscroll-behavior:contain}#mx-log{max-height: min(160px,25dvh);min-height:40px}#mx-form{flex-wrap:wrap;align-items:center}#mx-form label{flex-basis:100%}#mx-form input{font-size:16px}#mx-access button,#mx-access a{min-height:40px}#mx-head strong{overflow-wrap:anywhere}#mx-footer{flex-wrap:wrap}#mx-config select{font-size:16px}}
+
+/* OS v3.0: responsive, movable command window; rain stays independent. */
+#mx-access{--mx-ink:#55ef82;--mx-opacity:.94;--mx-font:14px;--mx-edge:#286b3e;font-size:var(--mx-font);line-height:1.45;width:clamp(480px,34vw,950px);max-width:calc(100vw - 20px)}
+#mx-panel{background:rgba(5,15,9,var(--mx-opacity));border-color:#29b85a;box-shadow:0 0 28px #39ff1430;padding:clamp(10px,1.5vw,18px);overscroll-behavior:contain;scrollbar-color:#286b3e #07110b}
+#mx-head{position:sticky;top:0;z-index:2;background:rgba(5,15,9,.98);margin:-1px 0 8px;padding:3px 0 8px;cursor:grab;touch-action:none}
+#mx-head:active{cursor:grabbing}#mx-head button{cursor:pointer;min-width:38px;min-height:38px}
+#mx-head strong{letter-spacing:.035em;min-width:0;overflow-wrap:anywhere}
+#mx-modebar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;align-items:center}
+#mx-modebar button[aria-pressed=true]{background:#173d23;border-color:#55ef82;color:#caffd5}
+#mx-access button{min-height:36px}#mx-access input,#mx-access select{min-height:36px;max-width:100%}
+#mx-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+#mx-access #mx-quick a{min-width:0;min-height:64px;margin:0;padding:10px 9px;background:rgba(13,34,20,.68);display:flex;flex-direction:column;justify-content:center;gap:3px;overflow-wrap:anywhere}
+#mx-quick strong{font-size:1em;line-height:1.25}#mx-quick span{font-size:.83em;line-height:1.3;color:#a6c6ad}
+#mx-access #mx-quick a:hover{border-color:#55ef82;background:#12351c}
+#mx-log{max-height:clamp(100px,24dvh,300px);min-height:60px}
+#mx-layout{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 0;border-top:1px solid var(--mx-edge)}
+#mx-layout label{display:grid;gap:4px;min-width:0}#mx-layout select,#mx-layout input{width:100%;min-width:0;background:#08150c;color:inherit;border:1px solid var(--mx-edge);font:inherit}
+#mx-layout input[type=range]{padding:0;accent-color:#55ef82}
+#mx-layout output{font-size:.8em;color:#a6c6ad}
+#mx-layout button{align-self:end}#mx-access #mx-resize{display:block;cursor:nwse-resize;margin:8px 0 0 auto;touch-action:none;min-height:32px}
+#mx-resize[hidden]{display:none!important}
+#mx-access[data-mobile=true] #mx-head{cursor:default;touch-action:auto}
+#mx-access[data-mobile=true] #mx-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+#mx-access[data-mobile=true] #mx-desktop-size{display:none}
+#mx-access[data-mobile=true] #mx-panel{padding:10px}
+#mx-access[data-mobile=true] #mx-head button,#mx-access[data-mobile=true] button,#mx-access[data-mobile=true] a{min-height:44px}
+#mx-access[data-mobile=true] #mx-form input,#mx-access[data-mobile=true] select{font-size:16px}
+#mx-access[data-mobile=true] #mx-form{flex-wrap:wrap}
+#mx-access[data-mobile=true] #mx-form label{flex-basis:100%}
+#mx-access[data-mobile=true] #mx-footer{flex-wrap:wrap}
+@media(max-width:360px){#mx-layout{grid-template-columns:1fr}#mx-head{gap:3px}#mx-head button{min-width:32px;padding:4px}}
+@media(prefers-reduced-motion:reduce){#mx-access *,#mx-access *::before,#mx-access *::after{animation:none!important;transition:none!important}}
 </style>
 <aside id="mx-access" aria-label="Matrix navigation terminal" hidden>
 <section id="mx-panel" aria-label="System terminal" hidden>
-<div id="mx-head"><strong>ROSHANRAVAN OS v2.0.3</strong><button id="mx-min" type="button" aria-label="Minimize terminal">−</button><button id="mx-close" type="button" aria-label="Close terminal">×</button></div>
+<div id="mx-head"><strong>ROSHANRAVAN OS v3.0</strong><button id="mx-expand" type="button" aria-label="Expand window" aria-pressed="false">□</button><button id="mx-min" type="button" aria-label="Minimize terminal">−</button><button id="mx-close" type="button" aria-label="Close terminal">×</button></div>
 <div id="mx-log" role="log" aria-live="polite"></div>
-<a href="./hack/">[01] SYSTEM DIAGNOSTICS</a>
-<a href="./profile/">[02] ACCESS USER PROFILE</a>
+<div id="mx-modebar" role="group" aria-label="Interface mode"><button id="mx-classic" type="button" aria-pressed="false">CLASSIC</button><button id="mx-hybrid" type="button" aria-pressed="true">HYBRID</button><button id="mx-matrix-only" type="button">MATRIX ONLY</button></div>
+<nav id="mx-quick" aria-label="Project shortcuts">
+<a data-command="mineralatlas" href="https://roshanravan.github.io/MineralAtlas/"><strong>MineralAtlas</strong><span>Android reference</span></a>
+<a data-command="mineralatlas-web" href="https://roshanravan.omg.lol/MineralAtlas/web"><strong>MineralAtlas Web</strong><span>Browser edition</span></a>
+<a data-command="jewelry" href="https://roshanravan.omg.lol/jewelry"><strong>Jewelry Concierge</strong><span>Buy · Sell · Appraise</span></a>
+<a data-command="wearcast" href="https://roshanravan.omg.lol/WearCast/"><strong>WearCast</strong><span>Weather intelligence</span></a>
+<a data-command="occulta1337" href="https://roshanravan.github.io/occulta1337/"><strong>OCCULTA1337</strong><span>Gaming HQ</span></a>
+<a data-command="whoami" href="./profile/"><strong>Profile</strong><span>Identity node</span></a>
+<a data-command="diagnostics" href="./hack/"><strong>Diagnostics</strong><span>System access</span></a>
+<a data-command="contact" href="./contact/"><strong>Contact</strong><span>COMMLINK</span></a>
+</nav>
+<div id="mx-legacy-links" hidden><a href="./hack/">[01] SYSTEM DIAGNOSTICS</a><a href="./profile/">[02] ACCESS USER PROFILE</a></div>
 <form id="mx-form"><label for="mx-command">guest@matrix:~$</label><input id="mx-command" autocomplete="off" spellcheck="false" placeholder="help" aria-label="Simulated terminal command"><button type="submit">↵</button></form>
-<div id="mx-config" hidden><label for="mx-theme">Matrix color</label> <select id="mx-theme" aria-label="Matrix color" style="background:#08150c;color:inherit;font:inherit;max-width:100%"><option value="classic">Classic Matrix</option><option value="cyberpunk">Cyberpunk</option><option value="ice">Ice Matrix</option><option value="amber">Amber Terminal</option><option value="red">Red Alert</option><option value="diamond">Diamond Edition</option><option value="rainbow">Rainbow Matrix</option><option value="purple">Purple Matrix</option></select><button id="mx-full" type="button">Fullscreen</button><button id="mx-reset" type="button">Reset color</button><button id="mx-play" type="button">Play rain</button><button id="mx-pause" type="button">Pause rain</button><button id="mx-restart" type="button">Restart rain</button><button id="mx-auto" type="button">Auto motion</button></div><button id="mx-help" type="button">HELP</button> <button id="mx-settings" type="button">CONFIG</button>
+<div id="mx-config" hidden><label for="mx-theme">Matrix color</label> <select id="mx-theme" aria-label="Matrix color" style="background:#08150c;color:inherit;font:inherit;max-width:100%"><option value="classic">Classic Matrix</option><option value="cyberpunk">Cyberpunk</option><option value="ice">Ice Matrix</option><option value="amber">Amber Terminal</option><option value="red">Red Alert</option><option value="diamond">Diamond Edition</option><option value="rainbow">Rainbow Matrix</option><option value="purple">Purple Matrix</option></select><button id="mx-full" type="button">Fullscreen</button><button id="mx-reset" type="button">Reset color</button><button id="mx-play" type="button">Play rain</button><button id="mx-pause" type="button">Pause rain</button><button id="mx-restart" type="button">Restart rain</button><button id="mx-auto" type="button">Auto motion</button>
+<div id="mx-layout" aria-label="Window settings">
+<label for="mx-startup">Auto-open behavior<select id="mx-startup"><option value="smart">Smart (desktop 4s; mobile manual)</option><option value="never">Never</option><option value="instant">Immediately</option><option value="2">After 2 seconds</option><option value="4">After 4 seconds</option><option value="10">After 10 seconds</option><option value="remember">Remember previous session</option></select></label>
+<label for="mx-font">Text size <output id="mx-font-value">14 px</output><input id="mx-font" type="range" min="12" max="20" step="1"></label>
+<label for="mx-opacity">Window opacity <output id="mx-opacity-value">94%</output><input id="mx-opacity" type="range" min="65" max="100" step="1"></label>
+<label id="mx-desktop-size" for="mx-width">Desktop width <output id="mx-width-value">Auto</output><input id="mx-width" type="range" min="340" max="950" step="10"></label>
+<button id="mx-layout-reset" type="button">RESET WINDOW LAYOUT</button>
+</div></div><button id="mx-help" type="button">HELP</button> <button id="mx-settings" type="button">CONFIG</button>
 <span id="mx-cursor" aria-hidden="true">█</span>
 <div id="mx-footer"><span><span id="mx-dot">●</span> SYSTEM ONLINE</span><button id="mx-sound" type="button" aria-pressed="false">SOUND OFF</button></div>
+<button id="mx-resize" type="button" aria-label="Resize window; arrow keys change width and height" title="Drag to resize or use arrow keys">↘ Resize</button>
 </section><button id="mx-launch" type="button" aria-controls="mx-panel" aria-expanded="false">▣ SYSTEM ACCESS_</button></aside>
 <script>
 (()=>{'use strict';
@@ -42,8 +92,8 @@ let sound=false,started=false,timer,ctx; const lines=['[ OK ] Connection establi
 function remember(v){try{sessionStorage.setItem('mx-terminal-state',v)}catch(e){}}
 function beep(){if(!sound)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=620;g.gain.value=.025;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.06)}catch(e){}}
 function boot(){if(started)return;started=true;if(reduced){log.textContent=lines.join('\n');return}let i=0;function next(){log.textContent=lines.join('\n').slice(0,++i);if(i<lines.join('\n').length)timer=setTimeout(next,14)}next()}
-function open(focus){root.hidden=false;panel.hidden=false;launch.hidden=true;launch.setAttribute('aria-expanded','true');remember('open');boot();if(focus)input.focus()}
-function hide(focus){panel.hidden=true;launch.hidden=false;launch.setAttribute('aria-expanded','false');remember('closed');if(focus)launch.focus()}
+function open(focus){root.hidden=false;panel.hidden=false;launch.hidden=true;launch.setAttribute('aria-expanded','true');remember('open');saveLast('open');boot();fit();if(focus)input.focus()}
+function hide(focus){panel.hidden=true;launch.hidden=false;launch.setAttribute('aria-expanded','false');remember('closed');saveLast('closed');fit();if(focus)launch.focus()}
 launch.addEventListener('click',()=>{beep();open(true)});$('mx-min').onclick=$('mx-close').onclick=()=>{beep();hide(true)};
 $('mx-sound').onclick=()=>{sound=!sound;$('mx-sound').textContent=sound?'SOUND ON':'SOUND OFF';$('mx-sound').setAttribute('aria-pressed',String(sound));beep()};
 const routes={'occulta1337':'https://roshanravan.github.io/occulta1337/','1337':'https://roshanravan.github.io/occulta1337/',whoami:'./profile/',diagnostics:'./hack/',projects:'https://github.com/roshanravan',now:'./now/',contact:'./contact/',status:'./status/',mineralatlas:'https://roshanravan.github.io/MineralAtlas/',wearcast:'https://roshanravan.omg.lol/WearCast/','mineralatlas-web':'https://roshanravan.omg.lol/MineralAtlas/web',"jewelry":'https://roshanravan.omg.lol/jewelry',"jewellery":'https://roshanravan.omg.lol/jewelry',"jewerly":'https://roshanravan.omg.lol/jewelry',"buy":'https://roshanravan.omg.lol/jewelry',"sell":'https://roshanravan.omg.lol/jewelry',"appraisal":'https://roshanravan.omg.lol/jewelry',"appraise":'https://roshanravan.omg.lol/jewelry',"concierge":'https://roshanravan.omg.lol/jewelry',"jewelry-concierge":'https://roshanravan.omg.lol/jewelry',"wholesale":'https://roshanravan.omg.lol/jewelry',"dealer":'https://roshanravan.omg.lol/jewelry',"trade":'https://roshanravan.omg.lol/jewelry',"buy jewelry":'https://roshanravan.omg.lol/jewelry',"sell jewelry":'https://roshanravan.omg.lol/jewelry',"jewelry appraisal":'https://roshanravan.omg.lol/jewelry',redpill:'./hack/',bluepill:'./'};
@@ -52,14 +102,80 @@ const canvas=$('canvas'), config=$('mx-config'), select=$('mx-theme');
 let rainbowFrame=0;
 function theme(name){if(!Object.prototype.hasOwnProperty.call(themes,name))return false;cancelAnimationFrame(rainbowFrame);canvas.style.filter=name==='classic'?'':name==='diamond'?'grayscale(1) brightness(1.5)':name==='rainbow'?'':('hue-rotate('+themes[name]+'deg)');if(name==='rainbow'){if(reduced)canvas.style.filter='hue-rotate(120deg)';else {const spin=t=>{canvas.style.filter='hue-rotate('+(t/35%360)+'deg)';rainbowFrame=requestAnimationFrame(spin)};rainbowFrame=requestAnimationFrame(spin)}}select.value=name;try{localStorage.setItem('mx-theme',name)}catch(e){}return true}
 try{theme(localStorage.getItem('mx-theme')||'classic')}catch(e){}
-select.onchange=()=>theme(select.value);$('mx-reset').onclick=()=>theme('classic');$('mx-settings').onclick=()=>{config.hidden=!config.hidden};$('mx-full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){print('Fullscreen unavailable in this browser.')}};
+select.onchange=()=>theme(select.value);$('mx-reset').onclick=()=>theme('classic');$('mx-settings').onclick=()=>{config.hidden=!config.hidden;fit()};$('mx-full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){print('Fullscreen unavailable in this browser.')}};
 const help=['NAVIGATION: whoami, diagnostics, projects, now, contact, status, mineralatlas, mineralatlas-web, wearcast, occulta1337, 1337','JEWELRY CONCIERGE: jewelry, jewellery, buy, sell, appraisal, appraise, concierge, jewelry-concierge, wholesale, dealer, trade','SYSTEM: neofetch, ls, date, ping, scan, network, config, theme, rain, play, pause, restart, auto, clear, exit','EXTRAS: matrix, fortune, oracle, morpheus, vault, unlock, rabbit, diamond, 42, sudo, redpill, bluepill','THEMES: theme classic | cyberpunk | ice | amber | red | diamond | rainbow | purple','Use Up/Down to recall commands.','[ HINT ] Not every command is listed here. Curiosity may unlock something unexpected.'].join('\n');
 function print(msg){log.textContent=(log.textContent+'\n'+msg).slice(-12000);log.scrollTop=log.scrollHeight}
 function rain(mode){window.dispatchEvent(new CustomEvent('matrix-control',{detail:mode}));const st=window.matrixRainStatus?.();print(st?'Rain: '+st.mode+' | running: '+st.running+' | reduced motion: '+st.reducedMotion:'Rain engine not ready. Refresh and retry.')}
 for(const mode of ['play','pause','restart','auto']) $('mx-'+mode).onclick=()=>rain(mode);
 const viewport=window.visualViewport;
-function fit(){const h=viewport?viewport.height:window.innerHeight;const offset=viewport?Math.max(0,window.innerHeight-h-viewport.offsetTop):0;root.style.bottom=(16+offset)+'px';panel.style.maxHeight=Math.max(80,h-32)+'px';}
-if(viewport){viewport.addEventListener('resize',fit);viewport.addEventListener('scroll',fit)}window.addEventListener('resize',fit);fit();
+const PREF='mx-layout-v3';
+const DEFAULT={mode:'hybrid',startup:'smart',font:14,opacity:94,width:null,height:null,x:null,y:null,last:'closed'};
+let layout={...DEFAULT},expanded=false,gesture=null,autoTimer=0;
+const bounded=(v,min,max)=>Math.max(min,Math.min(Math.max(min,max),v));
+const finite=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)?bounded(v,min,max):null;
+try{const x=JSON.parse(localStorage.getItem(PREF)||'{}');if(x&&typeof x==='object'){
+ if(['classic','hybrid'].includes(x.mode))layout.mode=x.mode;
+ if(['smart','never','instant','2','4','10','remember'].includes(x.startup))layout.startup=x.startup;
+ for(const k of ['font','opacity','width','height','x','y']){const limits={font:[12,20],opacity:[65,100],width:[340,950],height:[260,1600],x:[0,10000],y:[0,10000]}[k];const v=finite(x[k],...limits);if(v!==null)layout[k]=v}
+ if(['open','closed'].includes(x.last))layout.last=x.last;
+}}catch(e){}
+function saveLayout(){try{localStorage.setItem(PREF,JSON.stringify(layout))}catch(e){}}
+function saveLast(value){layout.last=value;saveLayout()}
+function dimensions(){return {w:viewport?viewport.width:innerWidth,h:viewport?viewport.height:innerHeight,x:viewport?viewport.offsetLeft:0,y:viewport?viewport.offsetTop:0,mobile:innerWidth<=600||matchMedia('(max-width: 600px) and (pointer: coarse)').matches}}
+function autoWidth(w){return bounded(w*.34,480,950)}
+function fit(){
+ const {w,h,x,y,mobile}=dimensions(),edge=mobile?10:16;
+ const availW=Math.max(1,w-2*edge),availH=Math.max(1,h-2*edge);
+ root.dataset.mobile=String(mobile);
+ const width=panel.hidden?Math.min(340,availW):expanded||mobile?availW:Math.min(layout.width??autoWidth(w),availW);
+ root.style.width=width+'px';root.style.maxWidth=availW+'px';
+ const maxH=expanded||!mobile?availH:Math.max(1,Math.min(availH,h*.82));
+ panel.style.maxHeight=maxH+'px';
+ panel.style.height=panel.hidden?'':expanded?maxH+'px':!mobile&&layout.height!==null?Math.min(layout.height,maxH)+'px':'';
+ root.style.right=Math.max(0,innerWidth-x-w+edge)+'px';root.style.bottom=Math.max(0,innerHeight-y-h+edge)+'px';root.style.left='auto';root.style.top='auto';
+ if(!panel.hidden&&!expanded&&!mobile&&layout.x!==null&&layout.y!==null){
+   const ph=panel.getBoundingClientRect().height;
+   root.style.left=bounded(layout.x,x+edge,x+w-edge-width)+'px';
+   root.style.top=bounded(layout.y,y+edge,y+h-edge-ph)+'px';
+   root.style.right='auto';root.style.bottom='auto';
+ }
+ $('mx-resize').hidden=mobile||expanded;
+}
+function syncLayout(){
+ root.style.setProperty('--mx-font',layout.font+'px');root.style.setProperty('--mx-opacity',String(layout.opacity/100));
+ $('mx-classic').setAttribute('aria-pressed',String(layout.mode==='classic'));$('mx-hybrid').setAttribute('aria-pressed',String(layout.mode==='hybrid'));
+ $('mx-quick').hidden=layout.mode!=='hybrid';$('mx-legacy-links').hidden=layout.mode!=='classic';
+ $('mx-startup').value=layout.startup;$('mx-font').value=layout.font;$('mx-opacity').value=layout.opacity;
+ $('mx-font-value').textContent=layout.font+' px';$('mx-opacity-value').textContent=layout.opacity+'%';
+ $('mx-width').value=layout.width??Math.round(autoWidth(dimensions().w)/10)*10;$('mx-width-value').textContent=layout.width===null?'Auto':layout.width+' px';
+ $('mx-expand').setAttribute('aria-pressed',String(expanded));$('mx-expand').setAttribute('aria-label',expanded?'Restore window':'Expand window');$('mx-expand').textContent=expanded?'❐':'□';
+ fit();
+}
+for(const mode of ['classic','hybrid'])$('mx-'+mode).onclick=()=>{layout.mode=mode;saveLayout();syncLayout()};
+$('mx-matrix-only').onclick=()=>hide(true);
+$('mx-expand').onclick=()=>{expanded=!expanded;syncLayout()};
+$('mx-startup').onchange=()=>{layout.startup=$('mx-startup').value;saveLayout();clearTimeout(autoTimer)};
+for(const key of ['font','opacity','width'])$('mx-'+key).oninput=()=>{layout[key]=Number($('mx-'+key).value);if(key==='width')expanded=false;saveLayout();syncLayout()};
+$('mx-layout-reset').onclick=()=>{layout={...DEFAULT,last:panel.hidden?'closed':'open'};expanded=false;saveLayout();syncLayout()};
+function startGesture(e,type){
+ if(e.button!==0||dimensions().mobile||expanded||panel.hidden||gesture)return;
+ if(type==='move'&&e.target.closest('button,a,input,select'))return;
+ const r=panel.getBoundingClientRect();gesture={type,id:e.pointerId,sx:e.clientX,sy:e.clientY,x:r.left,y:r.top,w:r.width,h:r.height,target:e.currentTarget};
+ e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();
+}
+function updateGesture(e){if(!gesture||e.pointerId!==gesture.id)return;
+ const g=gesture,dx=e.clientX-g.sx,dy=e.clientY-g.sy;
+ layout.x=g.x;layout.y=g.y;
+ if(g.type==='move'){layout.x=g.x+dx;layout.y=g.y+dy}
+ else {layout.width=bounded(g.w+dx,340,950);layout.height=bounded(g.h+dy,260,1600)}
+ fit();
+}
+function finishGesture(e){if(!gesture||e.pointerId!==gesture.id)return;const r=panel.getBoundingClientRect();layout.x=Math.max(0,r.left);layout.y=Math.max(0,r.top);gesture=null;saveLayout();syncLayout()}
+for(const [id,type] of [['mx-head','move'],['mx-resize','size']]){const el=$(id);el.addEventListener('pointerdown',e=>startGesture(e,type));el.addEventListener('pointermove',updateGesture);for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,finishGesture)}
+$('mx-resize').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const r=panel.getBoundingClientRect();layout.x=r.left;layout.y=r.top;if(e.key==='ArrowLeft'||e.key==='ArrowRight')layout.width=bounded(r.width+(e.key==='ArrowRight'?20:-20),340,950);else layout.height=bounded(r.height+(e.key==='ArrowDown'?20:-20),260,1600);saveLayout();syncLayout()});
+if(viewport){viewport.addEventListener('resize',fit);viewport.addEventListener('scroll',fit)}window.addEventListener('resize',fit);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(!panel.hidden&&!gesture&&layout.x!==null)fit()}).observe(panel);
+syncLayout();
 // Local-only Easter eggs. These are text simulations, never shell commands.
 const secretReplies=Object.freeze({
   "sudo su": "Access denied. Your ambition has been acknowledged.",
@@ -123,11 +239,23 @@ function showSecrets(raw){
 }
 const history=[];let pos=0;
 function run(raw){const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd)return;clearTimeout(timer);clearTimeout(secretTimer);beep();history.push(raw);pos=history.length;if(Object.prototype.hasOwnProperty.call(routes,cmd)){location.href=routes[cmd];return}if(['play','pause','restart','auto'].includes(cmd)){rain(cmd);return}if(cmd==='rain'){const st=window.matrixRainStatus?.();print(st?JSON.stringify(st):'Rain engine not ready.');return}if(cmd==='exit'){print('There is no escape. Just kidding. Closing terminal.');hide(true);return}if(cmd==='clear'){log.textContent='';return}if(cmd==='secrets'){showSecrets(raw);return}if(Object.prototype.hasOwnProperty.call(secretReplies,cmd)){secretReply(cmd,raw);return}if(cmd==='config'||cmd==='theme'){config.hidden=false;print('Select a Matrix theme or type theme classic.');return}if(cmd.startsWith('theme ')){print(theme(cmd.slice(6).trim())?'Theme applied.':'Unknown theme. Type help.');return}
-const replies={help,neofetch:'ROSHANRAVAN OS 2.0.3\nHost: GitHub Pages\nEngine: original Matrix canvas\nShell: simulated browser terminal\nUser: Guest',ls:'profile/  hack/  now/  contact/  status/\nProjects: MineralAtlas, MineralAtlas Web, WearCast, Jewelry Concierge',date:new Date().toLocaleString(),ping:'PONG. Still alive. Unfortunately for some. (Simulation; no network request)',scan:'[ OK ] Terminal loaded\n[ '+(canvas?'OK':'FAIL')+' ] Canvas element\nBrowser online flag: '+navigator.onLine+'\nLocal checks only.',network:'Browser online flag: '+navigator.onLine+'\nSimulated node: MATRIX → GATEWAY → IDENTITY',matrix:'Follow the white rabbit. There is no spoon.',fortune:'Curiosity is a lifelong occupation.',oracle:'The choice is yours. What will you discover?',morpheus:'The red pill opens diagnostics. The blue pill returns home.',vault:'Digital vault locked. Hint: there is no spoon.',unlock:'Hint: there is no spoon.',rabbit:'You found the white rabbit. Try vault.',diamond:'    /\\\\\n   /__\\\\\n   \\\\  /\n    \\\\/\nJewelry by Profession. Geek by Passion.\nCarbon under pressure becomes extraordinary. So do people.',42:'The answer is correct. The question remains unknown.',sudo:'Nice try. You\'re not root. The Matrix has no root access.'};print('> '+raw+'\n'+(Object.prototype.hasOwnProperty.call(replies,cmd)?replies[cmd]:'Unknown command. Type help.'))}
+const replies={help,neofetch:'ROSHANRAVAN OS 3.0\nHost: GitHub Pages\nEngine: original Matrix canvas\nShell: simulated browser terminal\nUser: Guest',ls:'profile/  hack/  now/  contact/  status/\nProjects: MineralAtlas, MineralAtlas Web, WearCast, Jewelry Concierge',date:new Date().toLocaleString(),ping:'PONG. Still alive. Unfortunately for some. (Simulation; no network request)',scan:'[ OK ] Terminal loaded\n[ '+(canvas?'OK':'FAIL')+' ] Canvas element\nBrowser online flag: '+navigator.onLine+'\nLocal checks only.',network:'Browser online flag: '+navigator.onLine+'\nSimulated node: MATRIX → GATEWAY → IDENTITY',matrix:'Follow the white rabbit. There is no spoon.',fortune:'Curiosity is a lifelong occupation.',oracle:'The choice is yours. What will you discover?',morpheus:'The red pill opens diagnostics. The blue pill returns home.',vault:'Digital vault locked. Hint: there is no spoon.',unlock:'Hint: there is no spoon.',rabbit:'You found the white rabbit. Try vault.',diamond:'    /\\\\\n   /__\\\\\n   \\\\  /\n    \\\\/\nJewelry by Profession. Geek by Passion.\nCarbon under pressure becomes extraordinary. So do people.',42:'The answer is correct. The question remains unknown.',sudo:'Nice try. You\'re not root. The Matrix has no root access.'};print('> '+raw+'\n'+(Object.prototype.hasOwnProperty.call(replies,cmd)?replies[cmd]:'Unknown command. Type help.'))}
 $('mx-help').onclick=()=>run('help');$('mx-form').addEventListener('submit',e=>{e.preventDefault();const raw=input.value;input.value='';run(raw)});input.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();pos=Math.max(0,Math.min(history.length,pos+(e.key==='ArrowUp'?-1:1)));input.value=history[pos]||''}});
 document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||/INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target.tagName)||e.target.isContentEditable)return;if(e.key==='Escape'&&!panel.hidden){hide(false);return}if(panel.hidden)return;if(e.key.toLowerCase()==='d')location.href='./hack/';if(e.key.toLowerCase()==='p')location.href='./profile/'});
-let state;try{state=sessionStorage.getItem('mx-terminal-state')}catch(e){}root.hidden=false;if(state==='closed')hide(false);else if(state==='open'||reduced)open(false);else setTimeout(()=>{if(panel.hidden&& !started){let s;try{s=sessionStorage.getItem('mx-terminal-state')}catch(e){}if(s!=='closed')open(false)}},4000);
+let state;try{state=sessionStorage.getItem('mx-terminal-state')}catch(e){}
+root.hidden=false;fit();
+if(state==='closed')hide(false);
+else if(state==='open')open(false);
+else if(layout.startup==='remember'){if(layout.last==='open')open(false)}
+else if(layout.startup==='instant')open(false);
+else if(layout.startup!=='never'&&(layout.startup!=='smart'||!dimensions().mobile)){
+ const delay=layout.startup==='smart'?4000:Number(layout.startup)*1000;
+ if(reduced&&layout.startup==='smart')open(false);
+ else autoTimer=setTimeout(()=>{if(panel.hidden&&!started){let st;try{st=sessionStorage.getItem('mx-terminal-state')}catch(e){}if(st!=='closed')open(false)}},delay);
+}
+
 })();
 </script>
 </body>
 </html>
+
