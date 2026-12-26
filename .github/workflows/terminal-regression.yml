@@ -1,0 +1,20 @@
+name: Terminal parity and reset regression
+on:
+  push:
+    branches: [ 'release/os-v3.3.1-cyber-v2.4.1' ]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node terminal-test.cjs
+      - run: node oled-ui-test.cjs
+      - run: node oled-pixel-test.cjs
+      - run: node studio-test.cjs
+      - run: node hack-browser-test.cjs
