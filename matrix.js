@@ -5,7 +5,9 @@
   if (!ctx) return;
   const glyphs = "0123456789アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
   const size = 16;
-  let width, height, drops, last = 0, raf = 0, mode = 'auto';
+  let width, height, drops, last = 0, raf = 0, mode = 'auto', intensity = 'normal';
+  const frameIntervals = {low:100, normal:50, high:32};
+  try { const v=localStorage.getItem('mx-rain-intensity'); if (Object.hasOwn(frameIntervals,v)) intensity=v; } catch(e) {}
   let lastDraw = performance.now(), frames = 0, recoveries = 0;
   try { const saved = localStorage.getItem('mx-rain-mode'); if (['auto','play','pause'].includes(saved)) mode = saved; } catch(e) {}
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -35,7 +37,7 @@
   function frame(now) {
     raf = 0;
     if (!running()) return;
-    if (now - last >= 50) { draw(); last = now; }
+    if (now - last >= frameIntervals[intensity]) { draw(); last = now; }
     raf = requestAnimationFrame(frame);
   }
   function sync() {
@@ -60,10 +62,14 @@
     try { localStorage.setItem('mx-rain-mode', mode); } catch(e) {}
     sync();
   });
-  // Run the same restart action as the terminal, two seconds after startup.
-  setTimeout(() => {
-    if (mode !== 'pause') window.dispatchEvent(new CustomEvent('matrix-control', {detail:'restart'}));
-  }, 2000);
+  window.addEventListener("matrix-intensity", e => {
+    if (!Object.hasOwn(frameIntervals,e.detail)) return;
+    intensity=e.detail;
+    try {localStorage.setItem('mx-rain-intensity',intensity)} catch(e) {}
+    sync();
+  });
+  // Recover initialization without converting automatic motion into forced play.
+  setTimeout(() => { if (running()) { resize(); draw(); sync(); } }, 2000);
   // Recover stalled scheduling without overriding accessibility or intentional pause.
   setInterval(() => {
     if (!running() || performance.now() - lastDraw < 1800) return;
@@ -71,5 +77,6 @@
     draw();
     sync();
   }, 1000);
-  window.matrixRainStatus = () => ({mode, reducedMotion:motion.matches, running:!!raf, visible:!document.hidden, frames, recoveries, lastFrameAgeMs:Math.round(performance.now()-lastDraw)});
+  window.matrixRainStatus = () => ({mode, intensity, reducedMotion:motion.matches, running:!!raf, visible:!document.hidden, frames, recoveries, lastFrameAgeMs:Math.round(performance.now()-lastDraw)});
 })();
+
