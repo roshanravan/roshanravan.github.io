@@ -1,0 +1,3 @@
+{
+ "id":"./","name":"ROSHANRAVAN OS — Ghost Protocol","short_name":"Ghost Lab","description":"Local cyber intelligence and privacy lab","start_url":"./","scope":"./","display":"standalone","background_color":"#000000","theme_color":"#000000","icons":[{"src":"./ghost-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
