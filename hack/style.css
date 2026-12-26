@@ -35,3 +35,14 @@
 @media(max-width:1050px){.visual-grid,.is-cinematic .visual-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.activity-bar{letter-spacing:0}}
 @media(max-width:800px){.visual-grid,.is-cinematic .visual-grid{grid-template-columns:1fr}.visual-stack{grid-template-columns:1fr;grid-template-rows:auto}.activity-frame{flex:auto}#activity-log{height:clamp(280px,45vh,440px);flex:auto}.audio-panel .canvas-frame{height:155px}.tunnel-panel .canvas-frame{height:130px}.is-cinematic #activity-log{height:clamp(280px,46vh,520px)}.is-cinematic .audio-panel .canvas-frame,.is-cinematic .tunnel-panel .canvas-frame{height:160px}.stream-toolbar select{font-size:16px}.stream-toolbar button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){#activity-log{scroll-behavior:auto}}
+
+/* v2.4: scrolling only within the bounded operations viewport. */
+.visual-grid,.is-cinematic .visual-grid{align-items:start}
+.activity-panel{min-height:0}
+.activity-frame{flex:none;min-height:0;max-width:100%}
+#activity-log{flex:none;height:clamp(240px,37vh,480px);min-height:0;max-height:clamp(240px,37vh,480px);overflow-y:auto;overflow-x:hidden;contain:layout paint}
+.is-operator #activity-log{height:270px;max-height:270px}
+.is-cinematic #activity-log{height:clamp(260px,58vh,760px);max-height:clamp(260px,58vh,760px)}
+.stream-links{margin-top:9px;font-size:.76em}
+.subpanel input[type=file]{font-size:.78em;max-width:100%;overflow:hidden}
+@media(max-width:800px){#activity-log{height:clamp(200px,38vh,340px);max-height:clamp(200px,38vh,340px)}.is-cinematic #activity-log{height:clamp(220px,44vh,400px);max-height:clamp(220px,44vh,400px)}.is-operator #activity-log{height:240px;max-height:240px}}
