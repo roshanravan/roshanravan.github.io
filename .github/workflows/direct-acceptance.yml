@@ -1,0 +1,21 @@
+name: Cyber Lab direct command acceptance
+on:
+  push:
+    branches: [codex/cyber-direct-v270-test]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils unzip
+      - run: node direct-test.cjs
+      - run: node terminal-test.cjs
+      - run: node qr-studio-test.cjs
+      - run: node ghost-test.cjs
+      - run: node hack-browser-test.cjs
