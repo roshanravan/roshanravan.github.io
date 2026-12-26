@@ -8,7 +8,7 @@
 html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#000; }
 canvas { display:block; width:100%; height:100%; }
 </style>
-<script src="./matrix.js?v=5" defer></script>
+<script src="./matrix.js?v=6" defer></script>
 <meta name="omg.lol-proof" content="proven.lol/ae811f">
 <link rel="icon" type="image/svg+xml" href="./matrix-diamond.svg">
 </head>
@@ -54,12 +54,81 @@ canvas { display:block; width:100%; height:100%; }
 #mx-access[data-mobile=true] #mx-footer{flex-wrap:wrap}
 @media(max-width:360px){#mx-layout{grid-template-columns:1fr}#mx-head{gap:3px}#mx-head button{min-width:32px;padding:4px}}
 @media(prefers-reduced-motion:reduce){#mx-access *,#mx-access *::before,#mx-access *::after{animation:none!important;transition:none!important}}
+
+/* Command Center v3.2: responsive, local-only intelligence. */
+#mx-panel{container-type:inline-size}
+#mx-head{border-bottom-color:#397c4b}
+#mx-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+#mx-tools button[aria-expanded=true]{border-color:#55ef82;background:#173d23}
+#mx-access .mx-module{border:1px solid #286b3e;background:rgba(7,17,11,.77);margin:12px 0;padding:12px;min-width:0}
+.mx-module h2{font-size:1.02em;line-height:1.3;letter-spacing:.07em;margin:0 0 10px;color:#b9f5c8}
+.mx-module h3{font-size:.89em;letter-spacing:.04em;color:#a6c6ad;font-weight:600;margin:0 0 8px}
+.mx-module p{margin:5px 0;overflow-wrap:anywhere}
+.mx-module .mx-muted{color:#a6c6ad;font-size:.84em}
+.mx-module-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.mx-module-head h2{margin:0}
+#mx-palette-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.35fr);gap:7px;align-items:end}
+#mx-palette-controls label{display:grid;gap:4px;min-width:0}
+#mx-palette-controls input,#mx-palette-controls select{padding:8px;width:100%;min-width:0;background:#07110b;border:1px solid #286b3e;color:#55ef82;font:inherit}
+#mx-palette-list{display:grid;gap:5px;max-height:min(270px,37dvh);overflow:auto;overscroll-behavior:contain;padding:2px;margin:8px 0 0}
+#mx-palette-list button{text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;padding:9px 10px;min-height:46px;overflow-wrap:anywhere}
+#mx-palette-list button:focus-visible{outline-offset:-2px}
+#mx-palette-list button span{grid-column:1/-1;color:#a6c6ad;font-size:.85em}
+#mx-palette-list button small{font-size:.75em;color:#a6c6ad}
+#mx-palette-count{min-height:1.3em}
+#mx-network .mx-hub{border:1px solid #55ef82;padding:8px;text-align:center;margin:0 auto;max-width:230px;background:#11241a;color:#b9f5c8}
+#mx-network .mx-spine{height:14px;width:1px;background:#39834f;margin:auto}
+#mx-net-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:relative;text-align:center}
+.mx-net-group{display:grid;align-content:start;gap:6px;min-width:0;position:relative;padding-top:14px;border-top:1px solid #39834f}
+.mx-net-group::before{content:"";position:absolute;top:0;left:50%;height:11px;width:1px;background:#39834f}
+.mx-net-group h3{margin:0}
+#mx-access #mx-net-groups a{margin:0;min-height:44px;display:grid;gap:3px;align-content:center;background:#0c2013;border-color:#327645;padding:8px 6px;overflow-wrap:anywhere}
+#mx-net-groups a strong{font-size:.92em}#mx-net-groups a span{font-size:.78em;color:#a6c6ad}
+#mx-net-groups a:hover,#mx-net-groups a:focus-visible{border-color:#55ef82;background:#173d23}
+#mx-mission-status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 12px}
+#mx-mission-status div{border:1px solid #286b3e;background:#0b1b10;padding:10px;min-width:0}
+#mx-mission-status dt{font-size:.78em;color:#a6c6ad;margin-bottom:5px}
+#mx-mission-status dd{margin:0;color:#aaf1bb;font-weight:bold;overflow-wrap:anywhere}
+#mx-mission-body{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#mx-mission-body section{border:1px solid #286b3e;padding:10px;min-width:0}
+#mx-mission-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+#mx-discovery-progress{accent-color:#55ef82;width:100%;height:9px}
+#mx-recent-list,#mx-history-list{display:grid;gap:5px;margin:6px 0 0}
+#mx-access #mx-recent-list a{margin:0;display:block;padding:7px;min-height:36px;background:#0c2013}
+#mx-history-list button{text-align:left;min-height:36px;overflow-wrap:anywhere}
+#mx-access[data-mode=mission] #mx-log{max-height:clamp(100px,20dvh,230px)}
+#mx-access[data-mode=mission] #mx-panel{box-shadow:0 0 36px #39ff143d}
+#mx-access[data-mobile=true] #mx-palette-controls input{font-size:16px}
+#mx-access[data-mobile=true] #mx-net-groups{grid-template-columns:1fr}
+#mx-access[data-mobile=true] #mx-mission-status{grid-template-columns:repeat(2,minmax(0,1fr))}
+#mx-access[data-mobile=true] #mx-mission-body{grid-template-columns:1fr}
+@container(max-width:490px){#mx-palette-controls{grid-template-columns:1fr}#mx-net-groups{grid-template-columns:1fr}#mx-mission-status{grid-template-columns:repeat(2,minmax(0,1fr))}#mx-mission-body{grid-template-columns:1fr}}
+@container(min-width:491px) and (max-width:690px){#mx-mission-status{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#mx-access .mx-module{padding:9px}}
 </style>
 <aside id="mx-access" aria-label="Matrix navigation terminal" hidden>
 <section id="mx-panel" aria-label="System terminal" hidden>
-<div id="mx-head"><strong>ROSHANRAVAN OS v3.0</strong><button id="mx-expand" type="button" aria-label="Expand window" aria-pressed="false">□</button><button id="mx-min" type="button" aria-label="Minimize terminal">−</button><button id="mx-close" type="button" aria-label="Close terminal">×</button></div>
+<div id="mx-head"><strong>ROSHANRAVAN OS v3.2.0</strong><button id="mx-expand" type="button" aria-label="Expand window" aria-pressed="false">□</button><button id="mx-min" type="button" aria-label="Minimize terminal">−</button><button id="mx-close" type="button" aria-label="Close terminal">×</button></div>
 <div id="mx-log" role="log" aria-live="polite"></div>
-<div id="mx-modebar" role="group" aria-label="Interface mode"><button id="mx-classic" type="button" aria-pressed="false">CLASSIC</button><button id="mx-hybrid" type="button" aria-pressed="true">HYBRID</button><button id="mx-matrix-only" type="button">MATRIX ONLY</button></div>
+<div id="mx-modebar" role="group" aria-label="Interface mode"><button id="mx-classic" type="button" aria-pressed="false">CLASSIC</button><button id="mx-hybrid" type="button" aria-pressed="true">HYBRID</button><button id="mx-mission" type="button" aria-pressed="false">MISSION CONTROL</button><button id="mx-matrix-only" type="button">MATRIX ONLY</button></div>
+<div id="mx-tools" role="group" aria-label="Command Center tools"><button id="mx-palette-toggle" type="button" aria-controls="mx-palette" aria-expanded="false">COMMANDS <small>Ctrl+K</small></button><button id="mx-map-toggle" type="button" aria-controls="mx-network" aria-expanded="false">NETWORK</button></div>
+<section id="mx-palette" class="mx-module" aria-labelledby="mx-palette-title" hidden>
+<div class="mx-module-head"><h2 id="mx-palette-title">COMMAND PALETTE</h2><button id="mx-palette-close" type="button" aria-label="Close command palette">×</button></div>
+<div id="mx-palette-controls"><label for="mx-palette-search">Find a command<input id="mx-palette-search" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. jewelry, theme, weather"></label><label for="mx-palette-category">Category<select id="mx-palette-category"><option value="all">All commands</option><option value="Projects">Projects &amp; aliases</option><option value="Navigation">Navigation</option><option value="System">System</option><option value="Themes">Themes</option><option value="Extras">Extras</option></select></label></div>
+<p id="mx-palette-count" class="mx-muted" role="status"></p><div id="mx-palette-list" aria-label="Matching commands"></div>
+</section>
+<section id="mx-mission-panel" class="mx-module" aria-labelledby="mx-mission-title" hidden>
+<div class="mx-module-head"><h2 id="mx-mission-title">MISSION CONTROL</h2><span id="mx-mission-clock" class="mx-muted"></span></div>
+<dl id="mx-mission-status"><div><dt>Connection</dt><dd id="mx-stat-online">—</dd></div><div><dt>Viewport</dt><dd id="mx-stat-viewport">—</dd></div><div><dt>Matrix engine</dt><dd id="mx-stat-rain">—</dd></div><div><dt>Theme</dt><dd id="mx-stat-theme">—</dd></div></dl>
+<div id="mx-mission-body">
+<section aria-labelledby="mx-recent-title"><h3 id="mx-recent-title">RECENT DESTINATIONS</h3><div id="mx-recent-list"></div><div id="mx-mission-actions"><button id="mx-recent-clear" type="button">Clear recent</button><button id="mx-mission-config" type="button">Settings</button></div></section>
+<section aria-labelledby="mx-discovery-title"><h3 id="mx-discovery-title">SECRET DISCOVERY</h3><p id="mx-discovery-rank"></p><progress id="mx-discovery-progress" value="0" max="1" aria-label="Secret discovery progress"></progress><p id="mx-discovery-count" class="mx-muted"></p><p class="mx-muted">Keep exploring. Hidden commands remain hidden.</p><button id="mx-discovery-show" type="button">Show my progress</button></section>
+<section aria-labelledby="mx-history-title"><h3 id="mx-history-title">SESSION COMMAND HISTORY</h3><div id="mx-history-list"></div><button id="mx-history-clear" type="button">Clear history</button></section>
+<section aria-labelledby="mx-local-title"><h3 id="mx-local-title">LOCAL SYSTEM</h3><p class="mx-muted" id="mx-local-info"></p><button id="mx-mission-help" type="button">Command reference</button> <button id="mx-mission-rain" type="button">Matrix controls</button></section>
+</div></section>
+<section id="mx-network" class="mx-module" aria-labelledby="mx-network-title" hidden>
+<h2 id="mx-network-title">PROJECT NETWORK</h2><p class="mx-muted">Select a node to open its destination. Links are public; no live network scanning.</p><div class="mx-hub">ROSHANRAVAN OS</div><div class="mx-spine" aria-hidden="true"></div><nav id="mx-net-groups" aria-label="Connected project destinations"></nav>
+</section>
 <nav id="mx-quick" aria-label="Project shortcuts">
 <a data-command="mineralatlas" href="https://roshanravan.github.io/MineralAtlas/"><strong>MineralAtlas</strong><span>Android reference</span></a>
 <a data-command="mineralatlas-web" href="https://roshanravan.omg.lol/MineralAtlas/web"><strong>MineralAtlas Web</strong><span>Browser edition</span></a>
@@ -75,6 +144,7 @@ canvas { display:block; width:100%; height:100%; }
 <div id="mx-config" hidden><label for="mx-theme">Matrix color</label> <select id="mx-theme" aria-label="Matrix color" style="background:#08150c;color:inherit;font:inherit;max-width:100%"><option value="classic">Classic Matrix</option><option value="cyberpunk">Cyberpunk</option><option value="ice">Ice Matrix</option><option value="amber">Amber Terminal</option><option value="red">Red Alert</option><option value="diamond">Diamond Edition</option><option value="rainbow">Rainbow Matrix</option><option value="purple">Purple Matrix</option></select><button id="mx-full" type="button">Fullscreen</button><button id="mx-reset" type="button">Reset color</button><button id="mx-play" type="button">Play rain</button><button id="mx-pause" type="button">Pause rain</button><button id="mx-restart" type="button">Restart rain</button><button id="mx-auto" type="button">Auto motion</button>
 <div id="mx-layout" aria-label="Window settings">
 <label for="mx-startup">Auto-open behavior<select id="mx-startup"><option value="smart">Smart (desktop 4s; mobile manual)</option><option value="never">Never</option><option value="instant">Immediately</option><option value="2">After 2 seconds</option><option value="4">After 4 seconds</option><option value="10">After 10 seconds</option><option value="remember">Remember previous session</option></select></label>
+<label for="mx-intensity">Matrix intensity<select id="mx-intensity"><option value="low">Low · lighter animation</option><option value="normal">Normal</option><option value="high">High · faster animation</option></select></label>
 <label for="mx-font">Text size <output id="mx-font-value">14 px</output><input id="mx-font" type="range" min="12" max="20" step="1"></label>
 <label for="mx-opacity">Window opacity <output id="mx-opacity-value">94%</output><input id="mx-opacity" type="range" min="65" max="100" step="1"></label>
 <label id="mx-desktop-size" for="mx-width">Desktop width <output id="mx-width-value">Auto</output><input id="mx-width" type="range" min="340" max="950" step="10"></label>
@@ -92,8 +162,8 @@ let sound=false,started=false,timer,ctx; const lines=['[ OK ] Connection establi
 function remember(v){try{sessionStorage.setItem('mx-terminal-state',v)}catch(e){}}
 function beep(){if(!sound)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=620;g.gain.value=.025;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.06)}catch(e){}}
 function boot(){if(started)return;started=true;if(reduced){log.textContent=lines.join('\n');return}let i=0;function next(){log.textContent=lines.join('\n').slice(0,++i);if(i<lines.join('\n').length)timer=setTimeout(next,14)}next()}
-function open(focus){root.hidden=false;panel.hidden=false;launch.hidden=true;launch.setAttribute('aria-expanded','true');remember('open');saveLast('open');boot();fit();if(focus)input.focus()}
-function hide(focus){panel.hidden=true;launch.hidden=false;launch.setAttribute('aria-expanded','false');remember('closed');saveLast('closed');fit();if(focus)launch.focus()}
+function open(focus){root.hidden=false;panel.hidden=false;launch.hidden=true;launch.setAttribute('aria-expanded','true');remember('open');saveLast('open');boot();fit();if(missionReady)updateMission();if(focus)input.focus()}
+function hide(focus){panel.hidden=true;launch.hidden=false;launch.setAttribute('aria-expanded','false');remember('closed');saveLast('closed');if(missionReady)setPalette(false,false);fit();if(focus)launch.focus()}
 launch.addEventListener('click',()=>{beep();open(true)});$('mx-min').onclick=$('mx-close').onclick=()=>{beep();hide(true)};
 $('mx-sound').onclick=()=>{sound=!sound;$('mx-sound').textContent=sound?'SOUND ON':'SOUND OFF';$('mx-sound').setAttribute('aria-pressed',String(sound));beep()};
 const routes={'occulta1337':'https://roshanravan.github.io/occulta1337/','1337':'https://roshanravan.github.io/occulta1337/',whoami:'./profile/',diagnostics:'./hack/',projects:'https://github.com/roshanravan',now:'./now/',contact:'./contact/',status:'./status/',mineralatlas:'https://roshanravan.github.io/MineralAtlas/',wearcast:'https://roshanravan.omg.lol/WearCast/','mineralatlas-web':'https://roshanravan.omg.lol/MineralAtlas/web',"jewelry":'https://roshanravan.omg.lol/jewelry',"jewellery":'https://roshanravan.omg.lol/jewelry',"jewerly":'https://roshanravan.omg.lol/jewelry',"buy":'https://roshanravan.omg.lol/jewelry',"sell":'https://roshanravan.omg.lol/jewelry',"appraisal":'https://roshanravan.omg.lol/jewelry',"appraise":'https://roshanravan.omg.lol/jewelry',"concierge":'https://roshanravan.omg.lol/jewelry',"jewelry-concierge":'https://roshanravan.omg.lol/jewelry',"wholesale":'https://roshanravan.omg.lol/jewelry',"dealer":'https://roshanravan.omg.lol/jewelry',"trade":'https://roshanravan.omg.lol/jewelry',"buy jewelry":'https://roshanravan.omg.lol/jewelry',"sell jewelry":'https://roshanravan.omg.lol/jewelry',"jewelry appraisal":'https://roshanravan.omg.lol/jewelry',redpill:'./hack/',bluepill:'./'};
@@ -103,33 +173,33 @@ let rainbowFrame=0;
 function theme(name){if(!Object.prototype.hasOwnProperty.call(themes,name))return false;cancelAnimationFrame(rainbowFrame);canvas.style.filter=name==='classic'?'':name==='diamond'?'grayscale(1) brightness(1.5)':name==='rainbow'?'':('hue-rotate('+themes[name]+'deg)');if(name==='rainbow'){if(reduced)canvas.style.filter='hue-rotate(120deg)';else {const spin=t=>{canvas.style.filter='hue-rotate('+(t/35%360)+'deg)';rainbowFrame=requestAnimationFrame(spin)};rainbowFrame=requestAnimationFrame(spin)}}select.value=name;try{localStorage.setItem('mx-theme',name)}catch(e){}return true}
 try{theme(localStorage.getItem('mx-theme')||'classic')}catch(e){}
 select.onchange=()=>theme(select.value);$('mx-reset').onclick=()=>theme('classic');$('mx-settings').onclick=()=>{config.hidden=!config.hidden;fit()};$('mx-full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){print('Fullscreen unavailable in this browser.')}};
-const help=['NAVIGATION: whoami, diagnostics, projects, now, contact, status, mineralatlas, mineralatlas-web, wearcast, occulta1337, 1337','JEWELRY CONCIERGE: jewelry, jewellery, buy, sell, appraisal, appraise, concierge, jewelry-concierge, wholesale, dealer, trade','SYSTEM: neofetch, ls, date, ping, scan, network, config, theme, rain, play, pause, restart, auto, clear, exit','EXTRAS: matrix, fortune, oracle, morpheus, vault, unlock, rabbit, diamond, 42, sudo, redpill, bluepill','THEMES: theme classic | cyberpunk | ice | amber | red | diamond | rainbow | purple','Use Up/Down to recall commands.','[ HINT ] Not every command is listed here. Curiosity may unlock something unexpected.'].join('\n');
+const help=['NAVIGATION: whoami, diagnostics, projects, now, contact, status, mineralatlas, mineralatlas-web, wearcast, occulta1337, 1337','JEWELRY CONCIERGE: jewelry, jewellery, buy, sell, appraisal, appraise, concierge, jewelry-concierge, wholesale, dealer, trade','SYSTEM: neofetch, ls, date, ping, scan, network, config, theme, rain, play, pause, restart, auto, clear, exit','COMMAND CENTER: palette, map, mission, classic, hybrid, matrix-only, recent, history · Ctrl+K opens command search','EXTRAS: matrix, fortune, oracle, morpheus, vault, unlock, rabbit, diamond, 42, sudo, redpill, bluepill','THEMES: theme classic | cyberpunk | ice | amber | red | diamond | rainbow | purple','Use Up/Down to recall commands.','[ HINT ] Not every command is listed here. Curiosity may unlock something unexpected.'].join('\n');
 function print(msg){log.textContent=(log.textContent+'\n'+msg).slice(-12000);log.scrollTop=log.scrollHeight}
 function rain(mode){window.dispatchEvent(new CustomEvent('matrix-control',{detail:mode}));const st=window.matrixRainStatus?.();print(st?'Rain: '+st.mode+' | running: '+st.running+' | reduced motion: '+st.reducedMotion:'Rain engine not ready. Refresh and retry.')}
 for(const mode of ['play','pause','restart','auto']) $('mx-'+mode).onclick=()=>rain(mode);
 const viewport=window.visualViewport;
 const PREF='mx-layout-v3';
 const DEFAULT={mode:'hybrid',startup:'smart',font:14,opacity:94,width:null,height:null,x:null,y:null,last:'closed'};
-let layout={...DEFAULT},expanded=false,gesture=null,autoTimer=0;
+let layout={...DEFAULT},expanded=false,gesture=null,autoTimer=0,mapOpen=false,paletteOpen=false,missionReady=false;
 const bounded=(v,min,max)=>Math.max(min,Math.min(Math.max(min,max),v));
 const finite=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)?bounded(v,min,max):null;
 try{const x=JSON.parse(localStorage.getItem(PREF)||'{}');if(x&&typeof x==='object'){
- if(['classic','hybrid'].includes(x.mode))layout.mode=x.mode;
+ if(['classic','hybrid','mission'].includes(x.mode))layout.mode=x.mode;
  if(['smart','never','instant','2','4','10','remember'].includes(x.startup))layout.startup=x.startup;
  for(const k of ['font','opacity','width','height','x','y']){const limits={font:[12,20],opacity:[65,100],width:[340,950],height:[260,1600],x:[0,10000],y:[0,10000]}[k];const v=finite(x[k],...limits);if(v!==null)layout[k]=v}
  if(['open','closed'].includes(x.last))layout.last=x.last;
 }}catch(e){}
 function saveLayout(){try{localStorage.setItem(PREF,JSON.stringify(layout))}catch(e){}}
 function saveLast(value){layout.last=value;saveLayout()}
-function dimensions(){return {w:viewport?viewport.width:innerWidth,h:viewport?viewport.height:innerHeight,x:viewport?viewport.offsetLeft:0,y:viewport?viewport.offsetTop:0,mobile:innerWidth<=600||matchMedia('(max-width: 600px) and (pointer: coarse)').matches}}
+function dimensions(){return {w:viewport?viewport.width:innerWidth,h:viewport?viewport.height:innerHeight,x:viewport?viewport.offsetLeft:0,y:viewport?viewport.offsetTop:0,mobile:innerWidth<=600||(matchMedia('(pointer: coarse)').matches&&innerHeight<=600)}}
 function autoWidth(w){return bounded(w*.34,480,950)}
 function fit(){
  const {w,h,x,y,mobile}=dimensions(),edge=mobile?10:16;
  const availW=Math.max(1,w-2*edge),availH=Math.max(1,h-2*edge);
  root.dataset.mobile=String(mobile);
- const width=panel.hidden?Math.min(340,availW):expanded||mobile?availW:Math.min(layout.width??autoWidth(w),availW);
+ const width=panel.hidden?Math.min(340,availW):expanded||mobile?availW:Math.min(layout.width??(layout.mode==='mission'?bounded(w*.67,580,950):autoWidth(w)),availW);
  root.style.width=width+'px';root.style.maxWidth=availW+'px';
- const maxH=expanded||!mobile?availH:Math.max(1,Math.min(availH,h*.82));
+ const maxH=expanded||!mobile?availH:Math.max(1,Math.min(availH,h*(layout.mode==='mission'?.92:.82)));
  panel.style.maxHeight=maxH+'px';
  panel.style.height=panel.hidden?'':expanded?maxH+'px':!mobile&&layout.height!==null?Math.min(layout.height,maxH)+'px':'';
  root.style.right=Math.max(0,innerWidth-x-w+edge)+'px';root.style.bottom=Math.max(0,innerHeight-y-h+edge)+'px';root.style.left='auto';root.style.top='auto';
@@ -145,18 +215,25 @@ function syncLayout(){
  root.style.setProperty('--mx-font',layout.font+'px');root.style.setProperty('--mx-opacity',String(layout.opacity/100));
  $('mx-classic').setAttribute('aria-pressed',String(layout.mode==='classic'));$('mx-hybrid').setAttribute('aria-pressed',String(layout.mode==='hybrid'));
  $('mx-quick').hidden=layout.mode!=='hybrid';$('mx-legacy-links').hidden=layout.mode!=='classic';
+ root.dataset.mode=layout.mode;$('mx-mission').setAttribute('aria-pressed',String(layout.mode==='mission'));$('mx-mission-panel').hidden=layout.mode!=='mission';
+ $('mx-network').hidden=!mapOpen;$('mx-map-toggle').setAttribute('aria-expanded',String(mapOpen));
+ $('mx-palette').hidden=!paletteOpen;$('mx-palette-toggle').setAttribute('aria-expanded',String(paletteOpen));
+ if(missionReady)updateMission();
  $('mx-startup').value=layout.startup;$('mx-font').value=layout.font;$('mx-opacity').value=layout.opacity;
  $('mx-font-value').textContent=layout.font+' px';$('mx-opacity-value').textContent=layout.opacity+'%';
  $('mx-width').value=layout.width??Math.round(autoWidth(dimensions().w)/10)*10;$('mx-width-value').textContent=layout.width===null?'Auto':layout.width+' px';
  $('mx-expand').setAttribute('aria-pressed',String(expanded));$('mx-expand').setAttribute('aria-label',expanded?'Restore window':'Expand window');$('mx-expand').textContent=expanded?'❐':'□';
  fit();
 }
-for(const mode of ['classic','hybrid'])$('mx-'+mode).onclick=()=>{layout.mode=mode;saveLayout();syncLayout()};
+function setMode(mode){layout.mode=mode;mapOpen=mode==='mission';saveLayout();syncLayout()}
+mapOpen=layout.mode==='mission';
+for(const mode of ['classic','hybrid','mission'])$('mx-'+mode).onclick=()=>setMode(mode);
+$('mx-map-toggle').onclick=()=>{mapOpen=!mapOpen;syncLayout()};
 $('mx-matrix-only').onclick=()=>hide(true);
 $('mx-expand').onclick=()=>{expanded=!expanded;syncLayout()};
 $('mx-startup').onchange=()=>{layout.startup=$('mx-startup').value;saveLayout();clearTimeout(autoTimer)};
 for(const key of ['font','opacity','width'])$('mx-'+key).oninput=()=>{layout[key]=Number($('mx-'+key).value);if(key==='width')expanded=false;saveLayout();syncLayout()};
-$('mx-layout-reset').onclick=()=>{layout={...DEFAULT,last:panel.hidden?'closed':'open'};expanded=false;saveLayout();syncLayout()};
+$('mx-layout-reset').onclick=()=>{layout={...DEFAULT,last:panel.hidden?'closed':'open'};expanded=false;mapOpen=false;paletteOpen=false;saveLayout();syncLayout()};
 function startGesture(e,type){
  if(e.button!==0||dimensions().mobile||expanded||panel.hidden||gesture)return;
  if(type==='move'&&e.target.closest('button,a,input,select'))return;
@@ -238,10 +315,98 @@ function showSecrets(raw){
   print('> '+raw+'\n[ SECRET DISCOVERY ] '+discovered.size+'/'+secretKeys.length+'\nRank: '+rank+'\nKeep exploring. No command list will be revealed.');
 }
 const history=[];let pos=0;
-function run(raw){const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd)return;clearTimeout(timer);clearTimeout(secretTimer);beep();history.push(raw);pos=history.length;if(Object.prototype.hasOwnProperty.call(routes,cmd)){location.href=routes[cmd];return}if(['play','pause','restart','auto'].includes(cmd)){rain(cmd);return}if(cmd==='rain'){const st=window.matrixRainStatus?.();print(st?JSON.stringify(st):'Rain engine not ready.');return}if(cmd==='exit'){print('There is no escape. Just kidding. Closing terminal.');hide(true);return}if(cmd==='clear'){log.textContent='';return}if(cmd==='secrets'){showSecrets(raw);return}if(Object.prototype.hasOwnProperty.call(secretReplies,cmd)){secretReply(cmd,raw);return}if(cmd==='config'||cmd==='theme'){config.hidden=false;print('Select a Matrix theme or type theme classic.');return}if(cmd.startsWith('theme ')){print(theme(cmd.slice(6).trim())?'Theme applied.':'Unknown theme. Type help.');return}
-const replies={help,neofetch:'ROSHANRAVAN OS 3.0\nHost: GitHub Pages\nEngine: original Matrix canvas\nShell: simulated browser terminal\nUser: Guest',ls:'profile/  hack/  now/  contact/  status/\nProjects: MineralAtlas, MineralAtlas Web, WearCast, Jewelry Concierge',date:new Date().toLocaleString(),ping:'PONG. Still alive. Unfortunately for some. (Simulation; no network request)',scan:'[ OK ] Terminal loaded\n[ '+(canvas?'OK':'FAIL')+' ] Canvas element\nBrowser online flag: '+navigator.onLine+'\nLocal checks only.',network:'Browser online flag: '+navigator.onLine+'\nSimulated node: MATRIX → GATEWAY → IDENTITY',matrix:'Follow the white rabbit. There is no spoon.',fortune:'Curiosity is a lifelong occupation.',oracle:'The choice is yours. What will you discover?',morpheus:'The red pill opens diagnostics. The blue pill returns home.',vault:'Digital vault locked. Hint: there is no spoon.',unlock:'Hint: there is no spoon.',rabbit:'You found the white rabbit. Try vault.',diamond:'    /\\\\\n   /__\\\\\n   \\\\  /\n    \\\\/\nJewelry by Profession. Geek by Passion.\nCarbon under pressure becomes extraordinary. So do people.',42:'The answer is correct. The question remains unknown.',sudo:'Nice try. You\'re not root. The Matrix has no root access.'};print('> '+raw+'\n'+(Object.prototype.hasOwnProperty.call(replies,cmd)?replies[cmd]:'Unknown command. Type help.'))}
+const nodes=[
+ ['mineralatlas','MineralAtlas','Android gemology reference','Projects'],
+ ['mineralatlas-web','MineralAtlas Web','Browser edition','Projects'],
+ ['jewelry','Jewelry Concierge','Buy · Sell · Appraise','Projects'],
+ ['wearcast','WearCast','Weather intelligence','Projects'],
+ ['occulta1337','OCCULTA1337','Battlefield gaming HQ','Gaming'],
+ ['whoami','Profile','Identity node','Navigation'],
+ ['diagnostics','Diagnostics','System access','Navigation'],
+ ['contact','Contact','COMMLINK','Navigation'],
+ ['now','Now','Current activities','Navigation'],
+ ['status','Status','Service status','Navigation'],
+ ['projects','GitHub','Project repository profile','Navigation']
+];
+const byCommand=new Map(nodes.map(n=>[n[0],n])),byRoute=new Map(nodes.map(n=>[routes[n[0]],n]));
+const publicCommands=[];
+for(const [cmd,url] of Object.entries(routes)){
+ const n=byRoute.get(url);
+ publicCommands.push({cmd,desc:cmd==='bluepill'?'Return to Matrix homepage':cmd==='redpill'?'Open system diagnostics':n?n[1]+' — '+n[2]:'Open destination',category:n&&['Projects','Gaming'].includes(n[3])?'Projects':'Navigation'});
+}
+const systemHelp={help:'Show public command reference',neofetch:'Display simulated OS information',ls:'List available projects',date:'Show local date and time',ping:'Local simulation; no network request',scan:'Local interface checks',network:'Show browser connection flag',config:'Show configuration',theme:'Open Matrix theme controls',rain:'Report actual Matrix animation state',play:'Play Matrix rain',pause:'Pause Matrix rain',restart:'Restart Matrix rain',auto:'Restore automatic motion preference',clear:'Clear this terminal log',exit:'Close terminal',palette:'Open searchable command palette',map:'Toggle project network',mission:'Open Mission Control',classic:'Switch to classic terminal',hybrid:'Switch to hybrid terminal','matrix-only':'Hide command center',recent:'List recent destinations',history:'List commands in this tab session'};
+const extraHelp={matrix:'Matrix quote',fortune:'Display a fortune',oracle:'A message from the Oracle',morpheus:'Explain red and blue pill navigation',vault:'Fictional vault hint',unlock:'Fictional vault hint',rabbit:'White rabbit hint',diamond:'Display diamond artwork',42:'A familiar answer',sudo:'Simulated privilege reply'};
+for(const [cmd,desc] of Object.entries(systemHelp))publicCommands.push({cmd,desc,category:'System'});
+for(const name of Object.keys(themes))publicCommands.push({cmd:'theme '+name,desc:'Set '+name+' Matrix theme',category:'Themes'});
+for(const [cmd,desc] of Object.entries(extraHelp))publicCommands.push({cmd,desc,category:'Extras'});
+const paletteSearch=$('mx-palette-search'),paletteCategory=$('mx-palette-category'),paletteList=$('mx-palette-list');
+function paletteMatches(){
+ const q=paletteSearch.value.trim().toLowerCase().replace(/\s+/g,' '),cat=paletteCategory.value;
+ return publicCommands.filter(c=>(cat==='all'||c.category===cat)&&(!q||[c.cmd,c.desc,c.category].join(' ').toLowerCase().includes(q))).sort((a,b)=>{const rank=c=>c.cmd===q?0:c.cmd.startsWith(q)?1:c.cmd.includes(q)?2:3;return rank(a)-rank(b)||a.cmd.localeCompare(b.cmd)})
+}
+function renderPalette(){
+ const matches=paletteMatches();paletteList.replaceChildren();$('mx-palette-count').textContent=matches.length?matches.length+' command'+(matches.length===1?'':'s')+' · ↑/↓ navigate · Enter execute':'No matching public commands.';
+ for(const c of matches){const b=document.createElement('button');b.type='button';b.dataset.command=c.cmd;const strong=document.createElement('strong'),small=document.createElement('small'),span=document.createElement('span');strong.textContent=c.cmd;small.textContent=c.category;span.textContent=c.desc;b.append(strong,small,span);b.onclick=()=>chooseCommand(c.cmd);paletteList.append(b)}
+}
+function setPalette(value,focus=true){
+ paletteOpen=value;if(value&&panel.hidden)open(false);if(value)renderPalette();syncLayout();
+ if(focus){if(value)paletteSearch.focus();else if(!panel.hidden)$('mx-palette-toggle').focus()}
+}
+function chooseCommand(cmd){setPalette(false,false);run(cmd);if(!panel.hidden&&!paletteOpen)input.focus()}
+$('mx-palette-toggle').onclick=()=>setPalette(!paletteOpen);
+$('mx-palette-close').onclick=()=>setPalette(false);
+paletteSearch.addEventListener('input',renderPalette);paletteCategory.addEventListener('change',renderPalette);
+$('mx-palette').addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setPalette(false);return}
+ const buttons=[...paletteList.querySelectorAll('button')],i=buttons.indexOf(e.target);
+ if(e.key==='ArrowDown'&&(e.target===paletteSearch||i>=0)){e.preventDefault();buttons[Math.min(i+1,buttons.length-1)]?.focus()}
+ if(e.key==='ArrowUp'&&i>=0){e.preventDefault();if(i===0)paletteSearch.focus();else buttons[i-1].focus()}
+ if(e.key==='Enter'&&e.target===paletteSearch&&paletteSearch.value.trim()&&buttons.length){e.preventDefault();chooseCommand(buttons[0].dataset.command)}
+});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();setPalette(!paletteOpen)}});
+let recent=[];
+try{const a=JSON.parse(localStorage.getItem('mx-recent-v1')||'[]');if(Array.isArray(a))recent=[...new Set(a.filter(k=>byCommand.has(k)))].slice(0,6)}catch(e){}
+function saveRecent(){try{localStorage.setItem('mx-recent-v1',JSON.stringify(recent))}catch(e){}}
+function track(cmd){const n=byRoute.get(routes[cmd]);if(!n)return;recent=[n[0],...recent.filter(k=>k!==n[0])].slice(0,6);saveRecent();renderRecent()}
+function nodeLink(n,description=true){const a=document.createElement('a'),strong=document.createElement('strong');a.href=routes[n[0]];a.dataset.command=n[0];strong.textContent=n[1];a.append(strong);if(description){const span=document.createElement('span');span.textContent=n[2];a.append(span)}return a}
+for(const group of ['Projects','Gaming','Navigation']){
+ const column=document.createElement('div');column.className='mx-net-group';const title=document.createElement('h3');title.textContent=group;column.append(title);
+ for(const n of nodes.filter(n=>n[3]===group))column.append(nodeLink(n));$('mx-net-groups').append(column)
+}
+root.addEventListener('click',e=>{const a=e.target.closest('a[data-command]');if(a)track(a.dataset.command)});
+function renderRecent(){
+ const box=$('mx-recent-list');box.replaceChildren();if(!recent.length){const p=document.createElement('p');p.className='mx-muted';p.textContent='No destinations visited yet.';box.append(p);return}
+ for(const cmd of recent)box.append(nodeLink(byCommand.get(cmd),false))
+}
+function renderHistory(){
+ const box=$('mx-history-list');box.replaceChildren();if(!history.length){const p=document.createElement('p');p.className='mx-muted';p.textContent='No commands entered in this tab.';box.append(p);return}
+ for(const cmd of history.slice(-5).reverse()){const b=document.createElement('button');b.type='button';b.textContent=cmd;b.onclick=()=>{input.value=cmd;input.focus()};box.append(b)}
+}
+function updateMission(){
+ if(panel.hidden||layout.mode!=='mission')return;
+ const st=window.matrixRainStatus?.(),d=dimensions(),rank=achievements.filter(([count])=>discovered.size>=count).at(-1)?.[1]||'Unranked';
+ $('mx-mission-clock').textContent=new Date().toLocaleTimeString();
+ $('mx-stat-online').textContent=navigator.onLine?'Online':'Offline';$('mx-stat-viewport').textContent=Math.round(d.w)+' × '+Math.round(d.h);
+ $('mx-stat-rain').textContent=st?(st.running?'Running':'Paused')+' · '+(st.intensity||'normal'):'Initializing';$('mx-stat-theme').textContent=select.value;
+ $('mx-discovery-rank').textContent=rank;$('mx-discovery-progress').max=secretKeys.length;$('mx-discovery-progress').value=discovered.size;$('mx-discovery-count').textContent=discovered.size+' of '+secretKeys.length+' discovered';
+ $('mx-local-info').textContent=(matchMedia('(prefers-reduced-motion: reduce)').matches?'Reduced motion':'Standard motion')+' · '+(d.mobile?'Touch-friendly layout':'Floating window')+' · '+(location.protocol==='https:'?'HTTPS':'Local preview')+'. All diagnostics stay in this browser.';
+}
+$('mx-recent-clear').onclick=()=>{recent=[];saveRecent();renderRecent()};
+$('mx-history-clear').onclick=()=>{history.length=0;pos=0;renderHistory()};
+$('mx-mission-config').onclick=$('mx-mission-rain').onclick=()=>{config.hidden=false;fit();$('mx-theme').focus()};
+$('mx-discovery-show').onclick=()=>run('secrets');
+$('mx-mission-help').onclick=()=>setPalette(true);
+const intensityControl=$('mx-intensity');
+try{const v=localStorage.getItem('mx-rain-intensity');if(['low','normal','high'].includes(v))intensityControl.value=v}catch(e){}
+intensityControl.onchange=()=>{const v=intensityControl.value;try{localStorage.setItem('mx-rain-intensity',v)}catch(e){}window.dispatchEvent(new CustomEvent('matrix-intensity',{detail:v}));updateMission()};
+missionReady=true;renderRecent();renderHistory();syncLayout();
+setInterval(()=>{if(!document.hidden)updateMission()},1000);
+window.addEventListener('online',updateMission);window.addEventListener('offline',updateMission);
+
+function run(raw){const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd)return;clearTimeout(timer);clearTimeout(secretTimer);beep();history.push(raw);if(history.length>100)history.shift();pos=history.length;renderHistory();if(Object.prototype.hasOwnProperty.call(routes,cmd)){track(cmd);location.href=routes[cmd];return}if(cmd==='palette'){setPalette(true);return}if(cmd==='map'){mapOpen=!mapOpen;syncLayout();return}if(['classic','hybrid','mission'].includes(cmd)){setMode(cmd);return}if(cmd==='matrix-only'){hide(true);return}if(cmd==='recent'){print(recent.length?recent.map(k=>byCommand.get(k)[1]).join(' · '):'No recent destinations.');return}if(cmd==='history'){print(history.slice(0,-1).join('\n')||'No earlier commands in this tab.');return}if(['play','pause','restart','auto'].includes(cmd)){rain(cmd);return}if(cmd==='rain'){const st=window.matrixRainStatus?.();print(st?JSON.stringify(st):'Rain engine not ready.');return}if(cmd==='exit'){print('There is no escape. Just kidding. Closing terminal.');hide(true);return}if(cmd==='clear'){log.textContent='';return}if(cmd==='secrets'){showSecrets(raw);return}if(Object.prototype.hasOwnProperty.call(secretReplies,cmd)){secretReply(cmd,raw);return}if(cmd==='config'||cmd==='theme'){config.hidden=false;print('Select a Matrix theme or type theme classic.');return}if(cmd.startsWith('theme ')){print(theme(cmd.slice(6).trim())?'Theme applied.':'Unknown theme. Type help.');return}
+const replies={help,neofetch:'ROSHANRAVAN OS 3.2.0\nHost: GitHub Pages\nEngine: original Matrix canvas\nShell: simulated browser terminal\nUser: Guest',ls:'profile/  hack/  now/  contact/  status/\nProjects: MineralAtlas, MineralAtlas Web, WearCast, Jewelry Concierge',date:new Date().toLocaleString(),ping:'PONG. Still alive. Unfortunately for some. (Simulation; no network request)',scan:'[ OK ] Terminal loaded\n[ '+(canvas?'OK':'FAIL')+' ] Canvas element\nBrowser online flag: '+navigator.onLine+'\nLocal checks only.',network:'Browser online flag: '+navigator.onLine+'\nSimulated node: MATRIX → GATEWAY → IDENTITY',matrix:'Follow the white rabbit. There is no spoon.',fortune:'Curiosity is a lifelong occupation.',oracle:'The choice is yours. What will you discover?',morpheus:'The red pill opens diagnostics. The blue pill returns home.',vault:'Digital vault locked. Hint: there is no spoon.',unlock:'Hint: there is no spoon.',rabbit:'You found the white rabbit. Try vault.',diamond:'    /\\\\\n   /__\\\\\n   \\\\  /\n    \\\\/\nJewelry by Profession. Geek by Passion.\nCarbon under pressure becomes extraordinary. So do people.',42:'The answer is correct. The question remains unknown.',sudo:'Nice try. You\'re not root. The Matrix has no root access.'};print('> '+raw+'\n'+(Object.prototype.hasOwnProperty.call(replies,cmd)?replies[cmd]:'Unknown command. Type help.'))}
 $('mx-help').onclick=()=>run('help');$('mx-form').addEventListener('submit',e=>{e.preventDefault();const raw=input.value;input.value='';run(raw)});input.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();pos=Math.max(0,Math.min(history.length,pos+(e.key==='ArrowUp'?-1:1)));input.value=history[pos]||''}});
-document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||/INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target.tagName)||e.target.isContentEditable)return;if(e.key==='Escape'&&!panel.hidden){hide(false);return}if(panel.hidden)return;if(e.key.toLowerCase()==='d')location.href='./hack/';if(e.key.toLowerCase()==='p')location.href='./profile/'});
+document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.repeat||/INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target.tagName)||e.target.isContentEditable)return;if(e.key==='Escape'&&!panel.hidden){hide(false);return}if(panel.hidden)return;if(e.key.toLowerCase()==='d')location.href='./hack/';if(e.key.toLowerCase()==='p')location.href='./profile/'});
 let state;try{state=sessionStorage.getItem('mx-terminal-state')}catch(e){}
 root.hidden=false;fit();
 if(state==='closed')hide(false);
@@ -258,4 +423,5 @@ else if(layout.startup!=='never'&&(layout.startup!=='smart'||!dimensions().mobil
 </script>
 </body>
 </html>
+
 
