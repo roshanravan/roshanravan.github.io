@@ -21,14 +21,14 @@ function setMode(next,focus=false){if(!Object.hasOwn(views,next))return;if(next=
  for(const b of document.querySelectorAll('[data-mode]')){if(b.dataset.mode===mode)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
  $('mode-label').textContent=mode.toUpperCase();$('mode-title').textContent=views[mode][0];$('mode-description').textContent=views[mode][1];
  $('visuals').hidden=!['diagnostics','operator','cinematic'].includes(mode);document.querySelector('.workspace').hidden=!['diagnostics','operator'].includes(mode);$('lab-panel').hidden=mode!=='lab';$('radar-panel').hidden=mode!=='radar';$('mission-panel').hidden=mode==='cinematic';$('cinema-console').hidden=mode!=='cinematic';
- if(mode==='radar')award('radar');if(mode==='cinematic')renderCinema(true);resizeCanvases();refreshAnimation();
+ if(mode==='radar')award('radar');if(!['diagnostics','operator','cinematic'].includes(mode))stopMic();resizeCanvases();refreshAnimation();
  if(focus){if(mode==='operator')$('command').focus({preventScroll:true});else $('main').focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'})}
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{beep();setMode(b.dataset.mode,true)});
 $('exit-cinema').onclick=()=>setMode(previousMode,true);
 function toggleSettings(){const next=$('settings').hidden;$('settings').hidden=!next;$('settings-toggle').setAttribute('aria-expanded',String(next));if(next)$('theme').focus({preventScroll:true})}
 $('settings-toggle').onclick=toggleSettings;
-function setPreference(key,val){prefs[key]=val;applyPreferences();save()}
+function setPreference(key,val){prefs[key]=val;if(!motionAllowed())stopMic();applyPreferences();save()}
 function applyPreferences(){document.documentElement.dataset.theme=prefs.theme;document.body.classList.toggle('no-effects',!prefs.effects);document.documentElement.style.setProperty('--font',{small:'12px',normal:'14px',large:'17px'}[prefs.font]);document.documentElement.style.setProperty('--console',{compact:'180px',normal:'290px',large:'480px'}[prefs.console]);
  for(const [id,k] of [['theme','theme'],['intensity','intensity'],['motion','motion'],['console-size','console'],['font','font']])$(id).value=prefs[k];
  $('sound').textContent=prefs.sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',String(prefs.sound));$('effects').textContent=prefs.effects?'Effects on':'Effects off';$('effects').setAttribute('aria-pressed',String(prefs.effects));$('pause').setAttribute('aria-pressed',String(!motionAllowed()));$('pause').textContent=motionAllowed()?'Ⅱ Pause visuals':'▶ Play visuals';
@@ -36,7 +36,7 @@ function applyPreferences(){document.documentElement.dataset.theme=prefs.theme;d
 for(const [id,k] of [['theme','theme'],['intensity','intensity'],['motion','motion'],['console-size','console'],['font','font']])$(id).onchange=e=>setPreference(k,e.target.value);
 $('sound').onclick=()=>{setPreference('sound',!prefs.sound);beep()};
 $('effects').onclick=()=>setPreference('effects',!prefs.effects);
-$('reset').onclick=()=>{prefs={...defaults};applyPreferences();save();notice('Settings restored.')};
+$('reset').onclick=()=>{stopMic();prefs={...defaults};applyPreferences();save();notice('Settings restored.')};
 $('pause').onclick=()=>setPreference('motion',motionAllowed()?'pause':'play');
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else notice('Fullscreen is not supported by this browser.')}catch{notice('Fullscreen could not be started.')}};
 document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'⛶ Exit fullscreen':'⛶ Fullscreen'});
@@ -46,24 +46,94 @@ function readColors(){const s=getComputedStyle(document.documentElement);return 
 let colors=readColors(),raf=0,lastDraw=0,frames=0,lastReport=performance.now(),renderRate=0,phase=0,cineLast=0,cinemaIndex=0;
 function fitCanvas(c){if(!c.ctx)return;const box=c.el.getBoundingClientRect();if(box.width<=0||box.height<=0)return;const dpr=Math.min(devicePixelRatio||1,2);const w=Math.round(box.width*dpr),h=Math.round(box.height*dpr);if(c.el.width!==w||c.el.height!==h){c.el.width=w;c.el.height=h}c.ctx.setTransform(dpr,0,0,dpr,0,0);c.w=box.width;c.h=box.height}
 function resizeCanvases(){canvases.forEach(fitCanvas);drawAll()}
-function background(c){const {ctx,w,h}=c;ctx.globalAlpha=1;ctx.fillStyle='#020604';ctx.fillRect(0,0,w,h);ctx.strokeStyle=colors.border;ctx.lineWidth=1;ctx.beginPath();for(let x=0;x<w;x+=26){ctx.moveTo(x,0);ctx.lineTo(x,h)}for(let y=0;y<h;y+=26){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.globalAlpha=.35;ctx.stroke();ctx.globalAlpha=1}
+function background(c){const {ctx,w,h}=c;ctx.globalAlpha=1;ctx.fillStyle='#000000';ctx.fillRect(0,0,w,h);ctx.strokeStyle=colors.border;ctx.lineWidth=1;ctx.beginPath();for(let x=0;x<w;x+=26){ctx.moveTo(x,0);ctx.lineTo(x,h)}for(let y=0;y<h;y+=26){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.globalAlpha=.35;ctx.stroke();ctx.globalAlpha=1}
 function drawTunnel(c){const {ctx,w,h}=c;background(c);const cx=w*.51,cy=h*.49,max=Math.hypot(w,h)*.72,n=prefs.intensity==='low'?12:prefs.intensity==='high'?26:19;let points=[];
  for(let i=0;i<n;i++){const p=(i/n+phase*.085)%1;const r=4+max*Math.pow(p,2.05);const rotate=phase*.07+p*1.08;let ring=[];for(let k=0;k<6;k++){const a=k*Math.PI/3+rotate;ring.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r*.68])}points.push({p,ring})}
  points.sort((a,b)=>a.p-b.p);ctx.lineWidth=1.1;ctx.strokeStyle=colors.accent;
  for(let i=0;i<points.length;i++){const {p,ring}=points[i];ctx.globalAlpha=.16+.6*p;ctx.beginPath();ring.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.stroke();if(i>0){ctx.globalAlpha=.13;ctx.beginPath();ring.forEach(([x,y],k)=>{ctx.moveTo(x,y);ctx.lineTo(...points[i-1].ring[k])});ctx.stroke()}}
  ctx.globalAlpha=1;ctx.fillStyle=colors.bright;ctx.beginPath();ctx.arc(cx,cy,2.4,0,Math.PI*2);ctx.fill();if(prefs.effects){ctx.strokeStyle=colors.accent;ctx.globalAlpha=.17;ctx.beginPath();ctx.moveTo(cx-16,cy);ctx.lineTo(cx+16,cy);ctx.moveTo(cx,cy-16);ctx.lineTo(cx,cy+16);ctx.stroke();ctx.globalAlpha=1}
 }
-function drawSignal(c){const {ctx,w,h}=c;background(c);ctx.strokeStyle=colors.accent;ctx.lineWidth=1.5;ctx.beginPath();let center=h*.29;for(let x=0;x<=w;x+=2){const z=Math.sin(x*.042+phase*2)*.46+Math.sin(x*.18-phase*3)*.17+Math.sin(x*.007+phase)*.18;let y=center+z*h*.17;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();ctx.globalAlpha=.55;ctx.fillStyle=colors.accent;const n=Math.max(8,Math.floor(w/15));for(let i=0;i<n;i++){const y=(.14+.36*Math.abs(Math.sin(i*1.72+phase*1.5)*Math.cos(i*.48-phase*.7)))*h;ctx.fillRect(i*w/n+3,h-25-y,Math.max(3,w/n-5),y)}ctx.globalAlpha=1;ctx.strokeStyle=colors.border;ctx.beginPath();ctx.moveTo(0,h*.51);ctx.lineTo(w,h*.51);ctx.stroke()}
+let micStream=null,micContext=null,micAnalyser=null,micWave=null,micFreq=null,micPending=false,micToken=0;
+function updateMicUI(){
+ const listening=!!micStream&&!!micAnalyser;
+ $('mic-toggle').textContent=listening?'Stop microphone':micPending?'Cancel microphone':'Enable microphone';
+ $('mic-toggle').setAttribute('aria-pressed',String(listening));
+ $('audio-description').textContent=listening?'Real audio level · local only':micPending?'Waiting for permission':'Simulated listening · microphone off';
+ $('audio-source').textContent=listening?'MIC LIVE':'DEMO';
+ $('audio-state').textContent=listening?'LOCAL AUDIO INPUT':'LISTENING SIMULATION';
+ $('audio-level').textContent=listening?'READY':'DEMO';
+ $('mic-indicator').textContent=listening?'● MIC ACTIVE':micPending?'PERMISSION PENDING':'OFF';
+ $('mic-indicator').classList.toggle('active',listening);
+}
+function stopMic(){
+ micToken++;micPending=false;
+ if(micStream)for(const track of micStream.getTracks())track.stop();
+ if(micContext)micContext.close().catch(()=>{});
+ micStream=null;micContext=null;micAnalyser=null;micWave=null;micFreq=null;updateMicUI();
+}
+async function startMic(){
+ if(micStream||micPending){stopMic();return}
+ if(!motionAllowed()){notice('Enable Play visuals before starting the microphone.');return}
+ if(!navigator.mediaDevices?.getUserMedia){notice('Microphone input requires HTTPS and a supported browser.');return}
+ const token=++micToken;micPending=true;updateMicUI();
+ let stream,context;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Audio processing is unavailable.');
+  stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+  if(token!==micToken||document.hidden||!['diagnostics','operator','cinematic'].includes(mode)){stream.getTracks().forEach(t=>t.stop());return}
+  context=new AC();const source=context.createMediaStreamSource(stream),analyser=context.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.75;source.connect(analyser);
+  await context.resume();
+  if(token!==micToken||document.hidden){stream.getTracks().forEach(t=>t.stop());await context.close();return}
+  micStream=stream;micContext=context;micAnalyser=analyser;micWave=new Uint8Array(analyser.fftSize);micFreq=new Uint8Array(analyser.frequencyBinCount);
+  for(const track of stream.getTracks())track.addEventListener('ended',()=>{if(micStream===stream){stopMic();notice('Microphone disconnected.')}});
+  micPending=false;updateMicUI();
+ }catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());if(context)context.close().catch(()=>{});if(token===micToken){stopMic();notice('Microphone unavailable or permission declined. Simulated listening remains available.')}}
+}
+$('mic-toggle').onclick=startMic;
+function drawSignal(c){
+ const {ctx,w,h}=c;ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);const live=!!micAnalyser;
+ if(live){micAnalyser.getByteTimeDomainData(micWave);micAnalyser.getByteFrequencyData(micFreq)}
+ const mid=h*.34;ctx.strokeStyle=colors.border;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(w,mid);ctx.stroke();
+ ctx.strokeStyle=colors.accent;ctx.lineWidth=1.6;ctx.beginPath();
+ for(let x=0;x<=w;x+=2){let z;if(live)z=(micWave[Math.min(micWave.length-1,Math.floor(x/w*micWave.length))]-128)/128;else {const envelope=.22+.53*Math.pow(Math.sin(x*.018+phase*.75),2);z=envelope*(Math.sin(x*.12+phase*5)*.66+Math.sin(x*.39-phase*3)*.16)}
+ const y=mid+z*h*.27;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();
+ const n=Math.max(12,Math.floor(w/10));ctx.fillStyle=colors.accent;ctx.globalAlpha=.65;
+ for(let i=0;i<n;i++){let level=live?micFreq[Math.floor(i/n*micFreq.length*.65)]/255:.15+.72*Math.abs(Math.sin(i*1.3+phase*2)*Math.cos(i*.45-phase*.8));const bar=Math.max(1,level*h*.36);ctx.fillRect(i*w/n+2,h-23-bar,Math.max(2,w/n-4),bar)}
+ ctx.globalAlpha=1;
+ if(live){const rms=Math.sqrt(micWave.reduce((sum,v)=>sum+((v-128)/128)**2,0)/micWave.length);const db=Math.max(-90,Math.round(20*Math.log10(Math.max(rms,.000032))));$('audio-level').textContent=db+' dBFS';$('audio-state').textContent=rms>.018?'AUDIO DETECTED':'LISTENING · QUIET'}
+}
 function drawRadar(c){const {ctx,w,h}=c;background(c);const x=w/2,y=h/2,r=Math.min(w,h)*.43;ctx.strokeStyle=colors.accent;ctx.globalAlpha=.43;for(let k=1;k<=4;k++){ctx.beginPath();ctx.arc(x,y,r*k/4,0,Math.PI*2);ctx.stroke()}ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.stroke();let a=phase*.6;ctx.globalAlpha=.12;ctx.fillStyle=colors.accent;ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,r,a-.5,a);ctx.closePath();ctx.fill();ctx.globalAlpha=.8;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);ctx.stroke();for(let i=0;i<7;i++){let b=i*Math.PI*2/7-.8,rr=r*(.46+(i%3)*.16);let px=x+Math.cos(b)*rr,py=y+Math.sin(b)*rr;ctx.beginPath();ctx.arc(px,py,3,0,Math.PI*2);ctx.fill();ctx.font='10px monospace';ctx.fillText(String(i+1).padStart(2,'0'),px+6,py-5)}ctx.globalAlpha=1}
 function drawAll(){for(const c of canvases){if(!c.ctx||!c.w||!c.h||!c.el.getClientRects().length)continue;({tunnel:drawTunnel,signal:drawSignal,radar:drawRadar}[c.id])(c)}}
 function active(){return motionAllowed()&&!document.hidden&&canvases.some(c=>c.ctx&&c.el.getClientRects().length)}
 function reportFPS(now){if(now-lastReport>=900){renderRate=Math.round(frames*1000/(now-lastReport));frames=0;lastReport=now;$('fps').textContent=renderRate+' fps'}}
-function frame(now){raf=0;if(!active()){refreshAnimation();return}const interval={low:100,normal:40,high:22}[prefs.intensity];if(now-lastDraw>=interval){phase+=Math.min((now-(lastDraw||now))/1000,.15);lastDraw=now;drawAll();frames++;reportFPS(now);if(mode==='cinematic'&&now-cineLast>=900){renderCinema();cineLast=now}}raf=requestAnimationFrame(frame)}
-function refreshAnimation(){if(raf)cancelAnimationFrame(raf);raf=0;lastDraw=0;frames=0;lastReport=performance.now();const play=active();$('visual-state').textContent=play?'RENDERING':'PAUSED';$('fps').textContent=play?'Measuring…':'Paused';if(play)raf=requestAnimationFrame(frame);else drawAll()}
-const cinemaMessages=['[ SIM ] Vector field initialized','[ SIM ] Signal channel synchronized','[ SIM ] Synthetic telemetry received','[ SIM ] Virtual gateway ready','[ SIM ] Generating hexadecimal sample','[ SIM ] Demo integrity check passed','[ SIM ] Virtual node online','[ SIM ] Fictional session stable'];
-function renderCinema(reset=false){const target=$('cinema-log');if(reset){target.textContent='';cinemaIndex=0}let line=document.createElement('div');line.textContent=new Date().toLocaleTimeString()+'  '+cinemaMessages[cinemaIndex++%cinemaMessages.length];target.append(line);while(target.children.length>7)target.firstChild.remove();target.scrollTop=target.scrollHeight}
+function frame(now){raf=0;if(!active()){refreshAnimation();return}const interval={low:100,normal:40,high:22}[prefs.intensity];if(now-lastDraw>=interval){phase+=Math.min((now-(lastDraw||now))/1000,.15);lastDraw=now;drawAll();frames++;reportFPS(now);if(!streamPaused&&now-cineLast>={low:320,normal:170,high:90}[prefs.intensity]){renderActivity();cineLast=now}}raf=requestAnimationFrame(frame)}
+function refreshAnimation(){if(raf)cancelAnimationFrame(raf);raf=0;lastDraw=0;frames=0;lastReport=performance.now();const play=active();$('visual-state').textContent=play?'RENDERING':'PAUSED';$('fps').textContent=play?'Measuring…':'Paused';$('stream-status').textContent=play&&!streamPaused?'SIMULATION ACTIVE':'SIMULATION PAUSED';if(play)raf=requestAnimationFrame(frame);else drawAll()}
+// Original, browser-native Genact-style visual modules. All output is fictional.
+const streamModules=['build','decode','network','integrity'];let streamPaused=false,streamStep=0;
+const hexWord=(n=8)=>Array.from({length:n},()=>Math.floor(Math.random()*16).toString(16)).join('');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const filenames=['vector_core','session_bus','frame_buffer','glyph_shader','event_cache','index_table','signal_mux','virtual_node','checksum_index','render_queue'];
+function generateLine(kind){
+ const num=++streamStep,clock=new Date().toLocaleTimeString('en-US',{hour12:false}),file=pick(filenames);
+ const prefix=clock+'  ';
+ const pct=String((num*7)%101).padStart(3,' ');
+ if(kind==='build')return [prefix+pick(['[CC]','[LINK]','[BUILD]','[OPT]'])+'  '+file+'.o  section=0x'+hexWord()+'  '+pct+'%',num%8?'stream-dim':'stream-bright'];
+ if(kind==='decode')return [prefix+'[DECODE]  '+hexWord(4)+': '+Array.from({length:8},()=>hexWord(2)).join(' ')+'  '+(num%7?'buffer '+hexWord(6):'block complete'),num%7?'':'stream-bright'];
+ if(kind==='network')return [prefix+'[VNET]  node-'+hexWord(3)+' → bus-'+hexWord(3)+'  seq='+String(num).padStart(5,'0')+'  '+pick(['FRAME','QUEUE','ACK','SYNC','READY'])+'  0x'+hexWord(6),num%11?'':'stream-bright'];
+ return [prefix+'[VERIFY]  '+file+'  '+hexWord(16)+'  '+pick(['MATCH','OK','INDEXED','BUFFERED']),num%6?'stream-dim':'stream-bright'];
+}
+function renderActivity(){
+ const target=$('activity-log'),module=$('stream-mode').value,kind=module==='mixed'?streamModules[Math.floor(streamStep/8)%streamModules.length]:module;
+ const [content,style]=generateLine(kind);const line=document.createElement('div');line.textContent=content;line.className=style;target.append(line);
+ while(target.children.length>160)target.firstChild.remove();
+ target.scrollTop=target.scrollHeight;$('stream-module').textContent=kind.toUpperCase();
+}
+$('stream-pause').onclick=()=>{streamPaused=!streamPaused;$('stream-pause').setAttribute('aria-pressed',String(streamPaused));$('stream-pause').textContent=streamPaused?'▶ Resume stream':'Ⅱ Pause stream';$('stream-status').textContent=streamPaused||!motionAllowed()?'SIMULATION PAUSED':'SIMULATION ACTIVE'};
+$('stream-clear').onclick=()=>{$('activity-log').replaceChildren();streamStep=0};
+$('stream-mode').onchange=()=>{$('activity-log').replaceChildren();streamStep=0;for(let i=0;i<10;i++)renderActivity()};
+for(let i=0;i<24;i++)renderActivity();
 function updateDiagnostics(){const online=navigator.onLine;$('connection').textContent=online?'Online':'Offline';$('connection').parentElement.classList.toggle('offline',!online);$('online').textContent=online?'Online':'Offline';$('viewport').textContent=innerWidth+' × '+innerHeight;$('transport').textContent=location.protocol==='https:'?'HTTPS':location.protocol==='http:'?'HTTP':'Local';$('secure').textContent=isSecureContext?'Available':'Unavailable';$('canvas-status').textContent=canvases.every(c=>c.ctx)?'Available':'Unavailable';$('crypto-status').textContent=crypto.subtle?'Available':'Unavailable';$('motion-status').textContent=motionQuery.matches?'Reduced':'Standard';$('density').textContent=(devicePixelRatio||1).toFixed(2)+'×';$('language').textContent=navigator.language||'Unknown'}
-let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{resizeCanvases();updateDiagnostics()},90)});window.addEventListener('online',updateDiagnostics);window.addEventListener('offline',updateDiagnostics);document.addEventListener('visibilitychange',refreshAnimation);window.addEventListener('pageshow',()=>{resizeCanvases();refreshAnimation()});motionQuery.addEventListener?.('change',()=>{applyPreferences()});
+let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{resizeCanvases();updateDiagnostics()},90)});window.addEventListener('online',updateDiagnostics);window.addEventListener('offline',updateDiagnostics);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMic();refreshAnimation()});window.addEventListener('pageshow',()=>{resizeCanvases();refreshAnimation()});window.addEventListener('pagehide',stopMic);motionQuery.addEventListener?.('change',()=>{if(!motionAllowed())stopMic();applyPreferences()});
 if('ResizeObserver'in window){const ro=new ResizeObserver(()=>resizeCanvases());canvases.forEach(c=>ro.observe(c.el.parentElement))}
 const log=$('terminal-log');let history=[],historyIndex=0;
 function print(text,type=''){const d=document.createElement('div');d.textContent=text;d.className=type;log.append(d);while(log.children.length>140)log.firstChild.remove();log.scrollTop=log.scrollHeight}
@@ -73,7 +143,7 @@ const publicHelp='help | status | scan | neofetch | date | clear | history | mis
 function run(raw){const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd)return;beep();history.push(raw);if(history.length>50)history.shift();historyIndex=history.length;print('operator@os:~$ '+raw,'command');award('operator');
  if(Object.hasOwn(views,cmd)){setMode(cmd,true);return}if(cmd==='home'){location.href='../';return}if(cmd==='contact'){location.href='../contact/';return}
  if(cmd.startsWith('theme ')){const t=cmd.slice(6);if(themes.includes(t)){setPreference('theme',t);print('Theme applied: '+t)}else print('Unknown theme. Type help.','warn');return}
- switch(cmd){case 'help':print(publicHelp);break;case 'status':case 'scan':diagnostics();break;case 'neofetch':print('ROSHANRAVAN OS — CYBER OPERATIONS v2.3.0\nEngine: original procedural canvas\nWorkspace: '+mode+'\nRuntime: local browser\nData: no external requests\nMode: '+prefs.motion);break;case 'date':print(new Date().toLocaleString());break;case 'clear':log.replaceChildren();break;case 'history':print(history.slice(0,-1).join('\n')||'No earlier commands.');break;case 'missions':print(earned.size+' / '+missions.length+' achievements unlocked. Hint: look for the ghost protocol.');break;case 'ghost protocol':award('hidden');print('[ SIMULATION ] Ghost protocol discovered. Operator recognized.');break;case 'rain':print('Procedural animation: '+(motionAllowed()?'enabled':'paused')+' / '+prefs.intensity);break;case 'play':setPreference('motion','play');print('Animation enabled.');break;case 'pause':setPreference('motion','pause');print('Animation paused.');break;case 'config':if($('settings').hidden)toggleSettings();break;default:print('Unknown local command. Type help.','warn')}
+ switch(cmd){case 'help':print(publicHelp);break;case 'status':case 'scan':diagnostics();break;case 'neofetch':print('ROSHANRAVAN OS — CYBER OPERATIONS v2.3.1\nEngine: original procedural canvas\nWorkspace: '+mode+'\nRuntime: local browser\nData: no external requests\nMode: '+prefs.motion);break;case 'date':print(new Date().toLocaleString());break;case 'clear':log.replaceChildren();break;case 'history':print(history.slice(0,-1).join('\n')||'No earlier commands.');break;case 'missions':print(earned.size+' / '+missions.length+' achievements unlocked. Hint: look for the ghost protocol.');break;case 'ghost protocol':award('hidden');print('[ SIMULATION ] Ghost protocol discovered. Operator recognized.');break;case 'rain':print('Procedural animation: '+(motionAllowed()?'enabled':'paused')+' / '+prefs.intensity);break;case 'play':setPreference('motion','play');print('Animation enabled.');break;case 'pause':setPreference('motion','pause');print('Animation paused.');break;case 'config':if($('settings').hidden)toggleSettings();break;default:print('Unknown local command. Type help.','warn')}
 }
 $('terminal-form').addEventListener('submit',e=>{e.preventDefault();const v=$('command').value;$('command').value='';run(v)});
 $('command').addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();historyIndex=Math.min(history.length,Math.max(0,historyIndex+(e.key==='ArrowUp'?-1:1)));$('command').value=history[historyIndex]||''}});
@@ -90,6 +160,6 @@ $('clear-crypto').onclick=()=>{cryptoTask++;$('crypto-input').value='';$('crypto
 $('copy-crypto').onclick=async()=>{if(!$('crypto-result').value)return;try{await navigator.clipboard.writeText($('crypto-result').value);notice('Result copied.')}catch{$('crypto-result').focus();$('crypto-result').select();notice('Select Copy from your browser.')}};
 function formatHex(bytes){const lines=[];for(let i=0;i<Math.min(bytes.length,512);i+=16){const chunk=bytes.slice(i,i+16);lines.push(i.toString(16).padStart(4,'0')+'  '+[...chunk].map(n=>n.toString(16).padStart(2,'0')).join(' ').padEnd(47)+'  '+[...chunk].map(n=>n>=32&&n<=126?String.fromCharCode(n):'.').join(''))}if(bytes.length>512)lines.push('… first 512 bytes of '+bytes.length);return lines.join('\n')||'(empty input)'}
 $('hex-text').onclick=()=>{$('hex-output').textContent=formatHex(enc.encode($('crypto-input').value));award('crypto')};$('hex-demo').onclick=()=>{$('hex-output').textContent=formatHex(crypto.getRandomValues(new Uint8Array(96)))};
-print('[ OK ] ROSHANRAVAN OS Cyber Operations v2.3.0');print('[ OK ] Local session initialized');print('[ SIM ] Visual telemetry is synthetic.');print('Type help to explore. No external systems are accessed.','muted');
+print('[ OK ] ROSHANRAVAN OS Cyber Operations v2.3.1');print('[ OK ] Local session initialized');print('[ SIM ] Visual telemetry is synthetic.');print('Type help to explore. No external systems are accessed.','muted');
 applyPreferences();setMode('diagnostics');
 })();
