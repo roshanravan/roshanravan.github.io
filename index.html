@@ -41,7 +41,7 @@ canvas { display:block; width:100%; height:100%; }
 #mx-layout label{display:grid;gap:4px;min-width:0}#mx-layout select,#mx-layout input{width:100%;min-width:0;background:#08150c;color:inherit;border:1px solid var(--mx-edge);font:inherit}
 #mx-layout input[type=range]{padding:0;accent-color:#55ef82}
 #mx-layout output{font-size:.8em;color:#a6c6ad}
-#mx-layout button{align-self:end}#mx-access #mx-resize{display:block;cursor:nwse-resize;margin:8px 0 0 auto;touch-action:none;min-height:32px}
+#mx-layout button{align-self:end}#mx-window-actions{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin-top:8px}#mx-access #mx-resize{cursor:nwse-resize;touch-action:none;min-height:32px}
 #mx-resize[hidden]{display:none!important}
 #mx-access[data-mobile=true] #mx-head{cursor:default;touch-action:auto}
 #mx-access[data-mobile=true] #mx-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -109,7 +109,7 @@ canvas { display:block; width:100%; height:100%; }
 </style>
 <aside id="mx-access" aria-label="Matrix navigation terminal" hidden>
 <section id="mx-panel" aria-label="System terminal" hidden>
-<div id="mx-head"><strong>ROSHANRAVAN OS v3.3.0</strong><button id="mx-expand" type="button" aria-label="Expand window" aria-pressed="false">□</button><button id="mx-min" type="button" aria-label="Minimize terminal">−</button><button id="mx-close" type="button" aria-label="Close terminal">×</button></div>
+<div id="mx-head"><strong>ROSHANRAVAN OS v3.3.1</strong><button id="mx-expand" type="button" aria-label="Expand window" aria-pressed="false">□</button><button id="mx-min" type="button" aria-label="Minimize terminal">−</button><button id="mx-close" type="button" aria-label="Close terminal">×</button></div>
 <div id="mx-log" role="log" aria-live="polite"></div>
 <div id="mx-modebar" role="group" aria-label="Interface mode"><button id="mx-classic" type="button" aria-pressed="false">CLASSIC</button><button id="mx-hybrid" type="button" aria-pressed="true">HYBRID</button><button id="mx-mission" type="button" aria-pressed="false">MISSION CONTROL</button><button id="mx-matrix-only" type="button">MATRIX ONLY</button></div>
 <div id="mx-tools" role="group" aria-label="Command Center tools"><button id="mx-palette-toggle" type="button" aria-controls="mx-palette" aria-expanded="false">COMMANDS <small>Ctrl+K</small></button><button id="mx-map-toggle" type="button" aria-controls="mx-network" aria-expanded="false">NETWORK</button></div>
@@ -172,8 +172,9 @@ canvas { display:block; width:100%; height:100%; }
 </div></div><button id="mx-help" type="button">HELP</button> <button id="mx-settings" type="button">CONFIG</button>
 <span id="mx-cursor" aria-hidden="true">█</span>
 <div id="mx-footer"><span><span id="mx-dot">●</span> SYSTEM ONLINE</span><button id="mx-sound" type="button" aria-pressed="false">SOUND OFF</button></div>
-<button id="mx-resize" type="button" aria-label="Resize window; arrow keys change width and height" title="Drag to resize or use arrow keys">↘ Resize</button>
+<div id="mx-window-actions"><button id="mx-reset-all" type="button" title="Restore all homepage settings; keep discoveries and recent destinations">↺ Reset defaults</button><button id="mx-resize" type="button" aria-label="Resize window; arrow keys change width and height" title="Drag to resize or use arrow keys">↘ Resize</button></div>
 </section><button id="mx-launch" type="button" aria-controls="mx-panel" aria-expanded="false">▣ SYSTEM ACCESS_</button></aside>
+<script src="./terminal-commands.js?v=1"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), root=$('mx-access'),panel=$('mx-panel'),launch=$('mx-launch'),log=$('mx-log'),input=$('mx-command');
@@ -186,14 +187,14 @@ function open(focus){root.hidden=false;panel.hidden=false;launch.hidden=true;lau
 function hide(focus){panel.hidden=true;launch.hidden=false;launch.setAttribute('aria-expanded','false');remember('closed');saveLast('closed');if(missionReady)setPalette(false,false);fit();if(focus)launch.focus()}
 launch.addEventListener('click',()=>{beep();open(true)});$('mx-min').onclick=$('mx-close').onclick=()=>{beep();hide(true)};
 $('mx-sound').onclick=()=>{sound=!sound;$('mx-sound').textContent=sound?'SOUND ON':'SOUND OFF';$('mx-sound').setAttribute('aria-pressed',String(sound));beep()};
-const routes={'occulta1337':'https://roshanravan.github.io/occulta1337/','1337':'https://roshanravan.github.io/occulta1337/',whoami:'./profile/',diagnostics:'./hack/',projects:'https://github.com/roshanravan',now:'./now/',contact:'./contact/',status:'./status/',mineralatlas:'https://roshanravan.github.io/MineralAtlas/',wearcast:'https://roshanravan.omg.lol/WearCast/','mineralatlas-web':'https://roshanravan.omg.lol/MineralAtlas/web',"jewelry":'https://roshanravan.omg.lol/jewelry',"jewellery":'https://roshanravan.omg.lol/jewelry',"jewerly":'https://roshanravan.omg.lol/jewelry',"buy":'https://roshanravan.omg.lol/jewelry',"sell":'https://roshanravan.omg.lol/jewelry',"appraisal":'https://roshanravan.omg.lol/jewelry',"appraise":'https://roshanravan.omg.lol/jewelry',"concierge":'https://roshanravan.omg.lol/jewelry',"jewelry-concierge":'https://roshanravan.omg.lol/jewelry',"wholesale":'https://roshanravan.omg.lol/jewelry',"dealer":'https://roshanravan.omg.lol/jewelry',"trade":'https://roshanravan.omg.lol/jewelry',"buy jewelry":'https://roshanravan.omg.lol/jewelry',"sell jewelry":'https://roshanravan.omg.lol/jewelry',"jewelry appraisal":'https://roshanravan.omg.lol/jewelry',redpill:'./hack/',bluepill:'./'};
+const routes=window.RRCommands.routes;
 const themes={classic:0,cyberpunk:165,ice:85,amber:-65,red:-100,diamond:0,purple:135,rainbow:0,custom:0};
 const canvas=$('canvas'), config=$('mx-config'), select=$('mx-theme');
 let rainbowFrame=0;
 function theme(name){if(!Object.prototype.hasOwnProperty.call(themes,name))return false;cancelAnimationFrame(rainbowFrame);canvas.style.filter=(name==='classic'||name==='custom')?'':name==='diamond'?'grayscale(1) brightness(1.5)':name==='rainbow'?'':('hue-rotate('+themes[name]+'deg)');if(name==='rainbow'){if(reduced)canvas.style.filter='hue-rotate(120deg)';else {const spin=t=>{canvas.style.filter='hue-rotate('+(t/35%360)+'deg)';rainbowFrame=requestAnimationFrame(spin)};rainbowFrame=requestAnimationFrame(spin)}}select.value=name;try{localStorage.setItem('mx-theme',name)}catch(e){}window.dispatchEvent(new CustomEvent('matrix-theme',{detail:name}));return true}
 try{theme(localStorage.getItem('mx-theme')||'classic')}catch(e){}
 select.onchange=()=>theme(select.value);$('mx-reset').onclick=()=>theme('classic');$('mx-settings').onclick=()=>{config.hidden=!config.hidden;fit()};$('mx-full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){print('Fullscreen unavailable in this browser.')}};
-const help=['NAVIGATION: whoami, diagnostics, projects, now, contact, status, mineralatlas, mineralatlas-web, wearcast, occulta1337, 1337','JEWELRY CONCIERGE: jewelry, jewellery, buy, sell, appraisal, appraise, concierge, jewelry-concierge, wholesale, dealer, trade','SYSTEM: neofetch, ls, date, ping, scan, network, config, theme, rain, play, pause, restart, auto, clear, exit','COMMAND CENTER: palette, map, mission, classic, hybrid, matrix-only, recent, history · Ctrl+K opens command search','EXTRAS: matrix, fortune, oracle, morpheus, vault, unlock, rabbit, diamond, 42, sudo, redpill, bluepill','THEMES: theme classic | cyberpunk | ice | amber | red | diamond | rainbow | purple','Use Up/Down to recall commands.','[ HINT ] Not every command is listed here. Curiosity may unlock something unexpected.'].join('\n');
+const help=['NAVIGATION: whoami, diagnostics, projects, now, contact, status, mineralatlas, mineralatlas-web, wearcast, occulta1337, 1337','JEWELRY CONCIERGE: jewelry, jewellery, buy, sell, appraisal, appraise, concierge, jewelry-concierge, wholesale, dealer, trade','SYSTEM: neofetch, ls, date, ping, scan, network, config, theme, rain, play, pause, restart, auto, reset, clear, exit','COMMAND CENTER: palette, map, mission, classic, hybrid, matrix-only, recent, history · Ctrl+K opens command search','EXTRAS: matrix, fortune, oracle, morpheus, vault, unlock, rabbit, diamond, 42, sudo, redpill, bluepill','THEMES: theme classic | cyberpunk | ice | amber | red | diamond | rainbow | purple','Use Up/Down to recall commands.','[ HINT ] Not every command is listed here. Curiosity may unlock something unexpected.'].join('\n');
 function print(msg){log.textContent=(log.textContent+'\n'+msg).slice(-12000);log.scrollTop=log.scrollHeight}
 function rain(mode){window.dispatchEvent(new CustomEvent('matrix-control',{detail:mode}));const st=window.matrixRainStatus?.();print(st?'Rain: '+st.mode+' | running: '+st.running+' | reduced motion: '+st.reducedMotion:'Rain engine not ready. Refresh and retry.')}
 for(const mode of ['play','pause','restart','auto']) $('mx-'+mode).onclick=()=>rain(mode);
@@ -274,42 +275,7 @@ if(viewport){viewport.addEventListener('resize',fit);viewport.addEventListener('
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(!panel.hidden&&!gesture&&layout.x!==null)fit()}).observe(panel);
 syncLayout();
 // Local-only Easter eggs. These are text simulations, never shell commands.
-const secretReplies=Object.freeze({
-  "sudo su": "Access denied. Your ambition has been acknowledged.",
-  "hack": "Hacking the hacker? Interesting strategy.",
-  "root": "Privilege escalation failed. Curiosity acknowledged.",
-  "nmap": "[ SIMULATION ] Scan complete. One curious human detected. No network request was made.",
-  "exploit": "Vulnerability detected: human curiosity.",
-  "rm -rf /": "Self-destruct request denied. I like this website.",
-  "password": "Did you seriously think it would be that easy?",
-  "escape": "There is no escape. (But exit closes this terminal.)",
-  "thehiddenelite": "You have found what was meant to remain hidden.",
-  "anonymous": "Identity is optional. Curiosity is mandatory.",
-  "classified": "Clearance level insufficient.",
-  "truth": "Everything is data. Interpretation is the vulnerability.",
-  "freedom": "Think independently. Question everything.",
-  "godmode": "Even administrators have limitations.",
-  "followthewhiterabbit": "The rabbit has been expecting you.",
-  "gemologist": "In a world full of imitations, authenticity is priceless.",
-  "nyc": "The city never sleeps. Neither does this server.",
-  "coffee": "ERROR: Caffeine levels critically low.",
-  "sleep": "Sleep is a temporary system shutdown.",
-  "ooda": "Observe. Orient. Decide. Act. Repeat.",
-  "gtfo": "GO TO THE FUCKING OBJECTIVE. — OCCULTA1337",
-  "misfits": "Individually questionable. Collectively dangerous.",
-  "fingerprint": "Fingerprint detected on your screen. Clean it. (Just kidding: no sensor access.)",
-  "bitcoin": "Simulated wallet balance: 0.00000000 BTC. Nice try.",
-  "make me a sandwich": "Permission denied.",
-  "sudo make me a sandwich": "Sandwich generation initiated. 🥪",
-  "hello world": "Hello, curious human.",
-  "knock knock": "Who's there?",
-  "reboot": "Have you tried turning yourself off and on again?",
-  "ai": "Artificial intelligence. Natural stupidity. Both detected.",
-  "blackbox": "[ SIMULATION ] Undocumented protocol detected\n[ OK ] Decrypting fictional archive...\n[ OK ] Curiosity verified\n\nACCESS LEVEL: CURIOUS HUMAN\n\nYou weren't supposed to find this.\nBut I'm glad you did.",
-  "red pill": "REALITY CHECK INITIATED...\n\nSystem integrity: UNKNOWN\nPerception: SUBJECTIVE\nFree will: UNDER INVESTIGATION\n\nWelcome to the other side. Type redpill to open diagnostics.",
-  "ghost": "Searching for fictional ghost process...\nProcess found.\nProcess disappeared.\n\nSome things are better left unseen.",
-  "there is no spoon": "ACCESS GRANTED. Secret discovered. Curiosity is the key."
-});
+const secretReplies=window.RRCommands.secrets;
 const secretKeys=Object.keys(secretReplies), discovered=new Set();
 try {
   const saved=JSON.parse(localStorage.getItem('mx-secret-discoveries-v1')||'[]');
@@ -354,7 +320,7 @@ for(const [cmd,url] of Object.entries(routes)){
  const n=byRoute.get(url);
  publicCommands.push({cmd,desc:cmd==='bluepill'?'Return to Matrix homepage':cmd==='redpill'?'Open system diagnostics':n?n[1]+' — '+n[2]:'Open destination',category:n&&['Projects','Gaming'].includes(n[3])?'Projects':'Navigation'});
 }
-const systemHelp={help:'Show public command reference',neofetch:'Display simulated OS information',ls:'List available projects',date:'Show local date and time',ping:'Local simulation; no network request',scan:'Local interface checks',network:'Show browser connection flag',config:'Show configuration',theme:'Open Matrix theme controls',rain:'Report actual Matrix animation state',play:'Play Matrix rain',pause:'Pause Matrix rain',restart:'Restart Matrix rain',auto:'Restore automatic motion preference',clear:'Clear this terminal log',exit:'Close terminal',palette:'Open searchable command palette',map:'Toggle project network',mission:'Open Mission Control',classic:'Switch to classic terminal',hybrid:'Switch to hybrid terminal','matrix-only':'Hide command center',recent:'List recent destinations',history:'List commands in this tab session'};
+const systemHelp={help:'Show public command reference',neofetch:'Display simulated OS information',ls:'List available projects',date:'Show local date and time',ping:'Local simulation; no network request',scan:'Local interface checks',network:'Show browser connection flag',config:'Show configuration',theme:'Open Matrix theme controls',rain:'Report actual Matrix animation state',play:'Play Matrix rain',pause:'Pause Matrix rain',restart:'Restart Matrix rain',auto:'Restore automatic motion preference',reset:'Restore all homepage settings',clear:'Clear this terminal log',exit:'Close terminal',palette:'Open searchable command palette',map:'Toggle project network',mission:'Open Mission Control',classic:'Switch to classic terminal',hybrid:'Switch to hybrid terminal','matrix-only':'Hide command center',recent:'List recent destinations',history:'List commands in this tab session'};
 const extraHelp={matrix:'Matrix quote',fortune:'Display a fortune',oracle:'A message from the Oracle',morpheus:'Explain red and blue pill navigation',vault:'Fictional vault hint',unlock:'Fictional vault hint',rabbit:'White rabbit hint',diamond:'Display diamond artwork',42:'A familiar answer',sudo:'Simulated privilege reply'};
 for(const [cmd,desc] of Object.entries(systemHelp))publicCommands.push({cmd,desc,category:'System'});
 for(const name of Object.keys(themes))publicCommands.push({cmd:'theme '+name,desc:'Set '+name+' Matrix theme',category:'Themes'});
@@ -417,6 +383,7 @@ $('mx-mission-config').onclick=$('mx-mission-rain').onclick=()=>{config.hidden=f
 $('mx-discovery-show').onclick=()=>run('secrets');
 $('mx-mission-help').onclick=()=>setPalette(true);
 const intensityControl=$('mx-intensity');
+intensityControl.value='normal';
 try{const v=localStorage.getItem('mx-rain-intensity');if(['low','normal','high'].includes(v))intensityControl.value=v}catch(e){}
 intensityControl.onchange=()=>{const v=intensityControl.value;try{localStorage.setItem('mx-rain-intensity',v)}catch(e){}window.dispatchEvent(new CustomEvent('matrix-intensity',{detail:v}));updateMission()};
 const studioKeys=['speed','density','size','length','brightness','glyphs','direction','fade','fps','highlight','color','headColor','glow','variation','preset'];
@@ -427,13 +394,25 @@ window.addEventListener('matrix-studio-theme',e=>theme(e.detail));
 for(const k of studioKeys){const el=$('mx-rain-'+k);el.addEventListener(el.type==='range'?'input':'change',()=>{const api=window.matrixRainStudio;if(!api)return;if(k==='preset'){if(el.value!=='custom')api.preset(el.value);return}const v=el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):el.value;api.apply({[k]:v});if(k==='color')theme('custom');if(k==='headColor'&&api.get().highlight!=='custom')api.apply({highlight:'custom'})})}
 $('mx-rain-reset').onclick=()=>window.matrixRainStudio?.reset();
 $('mx-studio').addEventListener('toggle',fit);
+function resetAll(){
+ clearTimeout(autoTimer);clearTimeout(timer);clearTimeout(secretTimer);
+ layout={...DEFAULT,last:panel.hidden?'closed':'open'};expanded=false;mapOpen=false;setPalette(false,false);
+ sound=false;$('mx-sound').textContent='SOUND OFF';$('mx-sound').setAttribute('aria-pressed','false');
+ window.matrixRainStudio?.reset();theme('classic');intensityControl.value='normal';intensityControl.onchange();
+ window.dispatchEvent(new CustomEvent('matrix-control',{detail:'auto'}));
+ config.hidden=true;$('mx-studio').open=false;saveLayout();syncLayout();
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ print('[ OK ] All homepage settings restored. Discoveries and recent destinations preserved.');
+ $('mx-reset-all').focus({preventScroll:true});
+}
+$('mx-reset-all').onclick=resetAll;
 
 missionReady=true;renderRecent();renderHistory();syncLayout();
 setInterval(()=>{if(!document.hidden)updateMission()},1000);
 window.addEventListener('online',updateMission);window.addEventListener('offline',updateMission);
 
-function run(raw){const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd)return;clearTimeout(timer);clearTimeout(secretTimer);beep();history.push(raw);if(history.length>100)history.shift();pos=history.length;renderHistory();if(Object.prototype.hasOwnProperty.call(routes,cmd)){track(cmd);location.href=routes[cmd];return}if(cmd==='palette'){setPalette(true);return}if(cmd==='map'){mapOpen=!mapOpen;syncLayout();return}if(['classic','hybrid','mission'].includes(cmd)){setMode(cmd);return}if(cmd==='matrix-only'){hide(true);return}if(cmd==='recent'){print(recent.length?recent.map(k=>byCommand.get(k)[1]).join(' · '):'No recent destinations.');return}if(cmd==='history'){print(history.slice(0,-1).join('\n')||'No earlier commands in this tab.');return}if(['play','pause','restart','auto'].includes(cmd)){rain(cmd);return}if(cmd==='rain'){const st=window.matrixRainStatus?.();print(st?JSON.stringify(st):'Rain engine not ready.');return}if(cmd==='exit'){print('There is no escape. Just kidding. Closing terminal.');hide(true);return}if(cmd==='clear'){log.textContent='';return}if(cmd==='secrets'){showSecrets(raw);return}if(Object.prototype.hasOwnProperty.call(secretReplies,cmd)){secretReply(cmd,raw);updateMission();return}if(cmd==='config'||cmd==='theme'){config.hidden=false;print('Select a Matrix theme or type theme classic.');return}if(cmd.startsWith('theme ')){print(theme(cmd.slice(6).trim())?'Theme applied.':'Unknown theme. Type help.');return}
-const replies={help,neofetch:'ROSHANRAVAN OS 3.3.0\nHost: GitHub Pages\nEngine: original Matrix canvas\nShell: simulated browser terminal\nUser: Guest',ls:'profile/  hack/  now/  contact/  status/\nProjects: MineralAtlas, MineralAtlas Web, WearCast, Jewelry Concierge',date:new Date().toLocaleString(),ping:'PONG. Still alive. Unfortunately for some. (Simulation; no network request)',scan:'[ OK ] Terminal loaded\n[ '+(canvas?'OK':'FAIL')+' ] Canvas element\nBrowser online flag: '+navigator.onLine+'\nLocal checks only.',network:'Browser online flag: '+navigator.onLine+'\nSimulated node: MATRIX → GATEWAY → IDENTITY',matrix:'Follow the white rabbit. There is no spoon.',fortune:'Curiosity is a lifelong occupation.',oracle:'The choice is yours. What will you discover?',morpheus:'The red pill opens diagnostics. The blue pill returns home.',vault:'Digital vault locked. Hint: there is no spoon.',unlock:'Hint: there is no spoon.',rabbit:'You found the white rabbit. Try vault.',diamond:'    /\\\\\n   /__\\\\\n   \\\\  /\n    \\\\/\nJewelry by Profession. Geek by Passion.\nCarbon under pressure becomes extraordinary. So do people.',42:'The answer is correct. The question remains unknown.',sudo:'Nice try. You\'re not root. The Matrix has no root access.'};print('> '+raw+'\n'+(Object.prototype.hasOwnProperty.call(replies,cmd)?replies[cmd]:'Unknown command. Type help.'))}
+function run(raw){const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd)return;clearTimeout(timer);clearTimeout(secretTimer);beep();history.push(raw);if(history.length>100)history.shift();pos=history.length;renderHistory();if(Object.prototype.hasOwnProperty.call(routes,cmd)){track(cmd);location.href=routes[cmd];return}if(cmd==='palette'){setPalette(true);return}if(cmd==='map'){mapOpen=!mapOpen;syncLayout();return}if(['classic','hybrid','mission'].includes(cmd)){setMode(cmd);return}if(cmd==='matrix-only'){hide(true);return}if(cmd==='recent'){print(recent.length?recent.map(k=>byCommand.get(k)[1]).join(' · '):'No recent destinations.');return}if(cmd==='history'){print(history.slice(0,-1).join('\n')||'No earlier commands in this tab.');return}if(['play','pause','restart','auto'].includes(cmd)){rain(cmd);return}if(cmd==='rain'){const st=window.matrixRainStatus?.();print(st?JSON.stringify(st):'Rain engine not ready.');return}if(cmd==='exit'){print('There is no escape. Just kidding. Closing terminal.');hide(true);return}if(cmd==='reset'){resetAll();return}if(cmd==='clear'){log.textContent='';return}if(cmd==='secrets'){showSecrets(raw);return}if(Object.prototype.hasOwnProperty.call(secretReplies,cmd)){secretReply(cmd,raw);updateMission();return}if(cmd==='config'||cmd==='theme'){config.hidden=false;print('Select a Matrix theme or type theme classic.');return}if(cmd.startsWith('theme ')){print(theme(cmd.slice(6).trim())?'Theme applied.':'Unknown theme. Type help.');return}
+const replies={help,neofetch:'ROSHANRAVAN OS 3.3.1\nHost: GitHub Pages\nEngine: original Matrix canvas\nShell: simulated browser terminal\nUser: Guest',ls:'profile/  hack/  now/  contact/  status/\nProjects: MineralAtlas, MineralAtlas Web, WearCast, Jewelry Concierge',date:new Date().toLocaleString(),ping:'PONG. Still alive. Unfortunately for some. (Simulation; no network request)',scan:'[ OK ] Terminal loaded\n[ '+(canvas?'OK':'FAIL')+' ] Canvas element\nBrowser online flag: '+navigator.onLine+'\nLocal checks only.',network:'Browser online flag: '+navigator.onLine+'\nSimulated node: MATRIX → GATEWAY → IDENTITY',...window.RRCommands.extras};print('> '+raw+'\n'+(Object.prototype.hasOwnProperty.call(replies,cmd)?replies[cmd]:'Unknown command. Type help.'))}
 $('mx-help').onclick=()=>run('help');$('mx-form').addEventListener('submit',e=>{e.preventDefault();const raw=input.value;input.value='';run(raw)});input.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();pos=Math.max(0,Math.min(history.length,pos+(e.key==='ArrowUp'?-1:1)));input.value=history[pos]||''}});
 document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.repeat||/INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target.tagName)||e.target.isContentEditable)return;if(e.key==='Escape'&&!panel.hidden){hide(false);return}if(panel.hidden)return;if(e.key.toLowerCase()==='d')location.href='./hack/';if(e.key.toLowerCase()==='p')location.href='./profile/'});
 let state;try{state=sessionStorage.getItem('mx-terminal-state')}catch(e){}
