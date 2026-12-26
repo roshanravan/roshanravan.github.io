@@ -1,276 +1,95 @@
-var canvas = document.querySelector(".hacker-3d-shiz"),
-    ctx = canvas.getContext("2d"),
-    canvasBars = document.querySelector(".bars-and-stuff"),
-    ctxBars = canvasBars.getContext("2d"),
-    outputConsole = document.querySelector(".output-console");
-
-canvas.width = (window.innerWidth/3)*2;
-canvas.height = window.innerHeight / 3;
-
-canvasBars.width = window.innerWidth/3;
-canvasBars.height = canvas.height;
-
-outputConsole.style.height = (window.innerHeight / 3) * 2 + 'px';
-outputConsole.style.top = window.innerHeight / 3 + 'px'
-
-
-/* Graphics stuff */
-function Square(z) {
-    this.width = canvas.width/2;
-    
-    if(canvas.height < 200){
-      this.width = 200;
-    };
-  
-    this.height = canvas.height;
-    z = z || 0;
-
-    this.points = [
-    new Point({
-        x: (canvas.width / 2) - this.width,
-        y: (canvas.height / 2) - this.height,
-        z: z
-    }),
-    new Point({
-        x: (canvas.width / 2) + this.width,
-        y: (canvas.height / 2) - this.height,
-        z: z
-    }),
-    new Point({
-        x: (canvas.width / 2) + this.width,
-        y: (canvas.height / 2) + this.height,
-        z: z
-    }),
-    new Point({
-        x: (canvas.width / 2) - this.width,
-        y: (canvas.height / 2) + this.height,
-        z: z
-    })];
-    this.dist = 0;
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const themes=['matrix','cyberpunk','amber','ice','red','diamond'];
+const defaults={theme:'matrix',intensity:'normal',motion:'auto',sound:false,effects:true,font:'normal',console:'normal'};
+const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
+let prefs={...defaults};
+try{const stored=JSON.parse(localStorage.getItem('rr-cyber-settings-v23')||'{}');for(const k of Object.keys(defaults)){const valid={theme:themes,intensity:['low','normal','high'],motion:['auto','play','pause'],font:['small','normal','large'],console:['compact','normal','large'],sound:[true,false],effects:[true,false]}[k];if(valid.includes(stored[k]))prefs[k]=stored[k]}}catch{}
+function save(){try{localStorage.setItem('rr-cyber-settings-v23',JSON.stringify(prefs))}catch{}}
+let audioContext;
+function beep(){if(!prefs.sound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioContext??=new AC();audioContext.resume().catch(()=>{});const o=audioContext.createOscillator(),g=audioContext.createGain();o.type='sine';o.frequency.value=620;g.gain.setValueAtTime(.015,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+.07);o.connect(g);g.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+.075)}catch{}}
+let noticeTimer;function notice(msg){$('notice').hidden=false;$('notice').textContent=msg;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,3800)}
+const missions=[['diagnostic','System Analyst','Run local diagnostics'],['operator','Command Operator','Execute a terminal command'],['crypto','Cipher Apprentice','Transform sample text'],['scenario','Incident Responder','Complete a simulated incident'],['radar','Network Navigator','Open the project radar'],['hidden','Ghost Protocol','Discover the hidden command']];
+let earned=new Set();try{const data=JSON.parse(localStorage.getItem('rr-cyber-missions-v23')||'[]');if(Array.isArray(data))earned=new Set(data.filter(x=>missions.some(m=>m[0]===x)))}catch{}
+function renderMissions(){const list=$('mission-list');list.replaceChildren();for(const [id,name,desc] of missions){const box=document.createElement('div');box.className='mission'+(earned.has(id)?' complete':'');const mark=document.createElement('span');mark.className='mark';mark.textContent=earned.has(id)?'✓':'◇';const copy=document.createElement('div');const title=document.createElement('b'),sub=document.createElement('small');title.textContent=id==='hidden'&&!earned.has(id)?'Classified':name;sub.textContent=id==='hidden'&&!earned.has(id)?'A hidden protocol awaits.':desc;copy.append(title,sub);box.append(mark,copy);list.append(box)}$('mission-count').textContent=earned.size+' / '+missions.length;$('mission-progress').value=earned.size}
+function award(id){if(earned.has(id))return;earned.add(id);try{localStorage.setItem('rr-cyber-missions-v23',JSON.stringify([...earned]))}catch{}renderMissions();notice('Achievement unlocked: '+missions.find(m=>m[0]===id)[1])}
+$('reset-missions').onclick=()=>{earned.clear();try{localStorage.removeItem('rr-cyber-missions-v23')}catch{}renderMissions();notice('Local mission progress reset.')};renderMissions();
+const views={diagnostics:['Cyber Operations','Local insight. Simulated cyberspace.'],operator:['Operator terminal','Explore commands and local tools.'],lab:['Cyber Lab','Practice defensive concepts in a fictional sandbox.'],radar:['Project Radar','A directory of real destinations. The radar is decorative.'],cinematic:['Cinematic mode','Procedural visualization, synthetic signals and a fictional system stream.']};
+let mode='diagnostics',previousMode='diagnostics';
+function setMode(next,focus=false){if(!Object.hasOwn(views,next))return;if(next==='cinematic'&&mode!=='cinematic')previousMode=mode;mode=next;document.body.classList.toggle('is-cinematic',mode==='cinematic');document.body.classList.toggle('is-operator',mode==='operator');
+ for(const b of document.querySelectorAll('[data-mode]')){if(b.dataset.mode===mode)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+ $('mode-label').textContent=mode.toUpperCase();$('mode-title').textContent=views[mode][0];$('mode-description').textContent=views[mode][1];
+ $('visuals').hidden=!['diagnostics','operator','cinematic'].includes(mode);document.querySelector('.workspace').hidden=!['diagnostics','operator'].includes(mode);$('lab-panel').hidden=mode!=='lab';$('radar-panel').hidden=mode!=='radar';$('mission-panel').hidden=mode==='cinematic';$('cinema-console').hidden=mode!=='cinematic';
+ if(mode==='radar')award('radar');if(mode==='cinematic')renderCinema(true);resizeCanvases();refreshAnimation();
+ if(focus){if(mode==='operator')$('command').focus({preventScroll:true});else $('main').focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'})}
 }
-
-Square.prototype.update = function () {
-    for (var p = 0; p < this.points.length; p++) {
-        this.points[p].rotateZ(0.001);
-        this.points[p].z -= 3;
-        if (this.points[p].z < -300) {
-            this.points[p].z = 2700;
-        }
-        this.points[p].map2D();
-    }
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{beep();setMode(b.dataset.mode,true)});
+$('exit-cinema').onclick=()=>setMode(previousMode,true);
+function toggleSettings(){const next=$('settings').hidden;$('settings').hidden=!next;$('settings-toggle').setAttribute('aria-expanded',String(next));if(next)$('theme').focus({preventScroll:true})}
+$('settings-toggle').onclick=toggleSettings;
+function setPreference(key,val){prefs[key]=val;applyPreferences();save()}
+function applyPreferences(){document.documentElement.dataset.theme=prefs.theme;document.body.classList.toggle('no-effects',!prefs.effects);document.documentElement.style.setProperty('--font',{small:'12px',normal:'14px',large:'17px'}[prefs.font]);document.documentElement.style.setProperty('--console',{compact:'180px',normal:'290px',large:'480px'}[prefs.console]);
+ for(const [id,k] of [['theme','theme'],['intensity','intensity'],['motion','motion'],['console-size','console'],['font','font']])$(id).value=prefs[k];
+ $('sound').textContent=prefs.sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',String(prefs.sound));$('effects').textContent=prefs.effects?'Effects on':'Effects off';$('effects').setAttribute('aria-pressed',String(prefs.effects));$('pause').setAttribute('aria-pressed',String(!motionAllowed()));$('pause').textContent=motionAllowed()?'Ⅱ Pause visuals':'▶ Play visuals';
+ colors=readColors();resizeCanvases();refreshAnimation();updateDiagnostics()}
+for(const [id,k] of [['theme','theme'],['intensity','intensity'],['motion','motion'],['console-size','console'],['font','font']])$(id).onchange=e=>setPreference(k,e.target.value);
+$('sound').onclick=()=>{setPreference('sound',!prefs.sound);beep()};
+$('effects').onclick=()=>setPreference('effects',!prefs.effects);
+$('reset').onclick=()=>{prefs={...defaults};applyPreferences();save();notice('Settings restored.')};
+$('pause').onclick=()=>setPreference('motion',motionAllowed()?'pause':'play');
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else notice('Fullscreen is not supported by this browser.')}catch{notice('Fullscreen could not be started.')}};
+document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'⛶ Exit fullscreen':'⛶ Fullscreen'});
+function motionAllowed(){return prefs.motion==='play'||(prefs.motion==='auto'&&!motionQuery.matches)}
+const canvases=['tunnel','signal','radar'].map(id=>({id,el:$(id),ctx:$(id).getContext('2d'),w:0,h:0}));
+function readColors(){const s=getComputedStyle(document.documentElement);return {accent:s.getPropertyValue('--accent').trim(),bright:s.getPropertyValue('--bright').trim(),border:s.getPropertyValue('--border').trim()}}
+let colors=readColors(),raf=0,lastDraw=0,frames=0,lastReport=performance.now(),renderRate=0,phase=0,cineLast=0,cinemaIndex=0;
+function fitCanvas(c){if(!c.ctx)return;const box=c.el.getBoundingClientRect();if(box.width<=0||box.height<=0)return;const dpr=Math.min(devicePixelRatio||1,2);const w=Math.round(box.width*dpr),h=Math.round(box.height*dpr);if(c.el.width!==w||c.el.height!==h){c.el.width=w;c.el.height=h}c.ctx.setTransform(dpr,0,0,dpr,0,0);c.w=box.width;c.h=box.height}
+function resizeCanvases(){canvases.forEach(fitCanvas);drawAll()}
+function background(c){const {ctx,w,h}=c;ctx.globalAlpha=1;ctx.fillStyle='#020604';ctx.fillRect(0,0,w,h);ctx.strokeStyle=colors.border;ctx.lineWidth=1;ctx.beginPath();for(let x=0;x<w;x+=26){ctx.moveTo(x,0);ctx.lineTo(x,h)}for(let y=0;y<h;y+=26){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.globalAlpha=.35;ctx.stroke();ctx.globalAlpha=1}
+function drawTunnel(c){const {ctx,w,h}=c;background(c);const cx=w*.51,cy=h*.49,max=Math.hypot(w,h)*.72,n=prefs.intensity==='low'?12:prefs.intensity==='high'?26:19;let points=[];
+ for(let i=0;i<n;i++){const p=(i/n+phase*.085)%1;const r=4+max*Math.pow(p,2.05);const rotate=phase*.07+p*1.08;let ring=[];for(let k=0;k<6;k++){const a=k*Math.PI/3+rotate;ring.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r*.68])}points.push({p,ring})}
+ points.sort((a,b)=>a.p-b.p);ctx.lineWidth=1.1;ctx.strokeStyle=colors.accent;
+ for(let i=0;i<points.length;i++){const {p,ring}=points[i];ctx.globalAlpha=.16+.6*p;ctx.beginPath();ring.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.stroke();if(i>0){ctx.globalAlpha=.13;ctx.beginPath();ring.forEach(([x,y],k)=>{ctx.moveTo(x,y);ctx.lineTo(...points[i-1].ring[k])});ctx.stroke()}}
+ ctx.globalAlpha=1;ctx.fillStyle=colors.bright;ctx.beginPath();ctx.arc(cx,cy,2.4,0,Math.PI*2);ctx.fill();if(prefs.effects){ctx.strokeStyle=colors.accent;ctx.globalAlpha=.17;ctx.beginPath();ctx.moveTo(cx-16,cy);ctx.lineTo(cx+16,cy);ctx.moveTo(cx,cy-16);ctx.lineTo(cx,cy+16);ctx.stroke();ctx.globalAlpha=1}
 }
-
-Square.prototype.render = function () {
-    ctx.beginPath();
-    ctx.moveTo(this.points[0].xPos, this.points[0].yPos);
-    for (var p = 1; p < this.points.length; p++) {
-        if (this.points[p].z > -(focal - 50)) {
-            ctx.lineTo(this.points[p].xPos, this.points[p].yPos);
-        }
-    }
-
-    ctx.closePath();
-    ctx.stroke();
-
-    this.dist = this.points[this.points.length - 1].z;
-
-};
-
-function Point(pos) {
-    this.x = pos.x - canvas.width / 2 || 0;
-    this.y = pos.y - canvas.height / 2 || 0;
-    this.z = pos.z || 0;
-
-    this.cX = 0;
-    this.cY = 0;
-    this.cZ = 0;
-
-    this.xPos = 0;
-    this.yPos = 0;
-    this.map2D();
+function drawSignal(c){const {ctx,w,h}=c;background(c);ctx.strokeStyle=colors.accent;ctx.lineWidth=1.5;ctx.beginPath();let center=h*.29;for(let x=0;x<=w;x+=2){const z=Math.sin(x*.042+phase*2)*.46+Math.sin(x*.18-phase*3)*.17+Math.sin(x*.007+phase)*.18;let y=center+z*h*.17;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();ctx.globalAlpha=.55;ctx.fillStyle=colors.accent;const n=Math.max(8,Math.floor(w/15));for(let i=0;i<n;i++){const y=(.14+.36*Math.abs(Math.sin(i*1.72+phase*1.5)*Math.cos(i*.48-phase*.7)))*h;ctx.fillRect(i*w/n+3,h-25-y,Math.max(3,w/n-5),y)}ctx.globalAlpha=1;ctx.strokeStyle=colors.border;ctx.beginPath();ctx.moveTo(0,h*.51);ctx.lineTo(w,h*.51);ctx.stroke()}
+function drawRadar(c){const {ctx,w,h}=c;background(c);const x=w/2,y=h/2,r=Math.min(w,h)*.43;ctx.strokeStyle=colors.accent;ctx.globalAlpha=.43;for(let k=1;k<=4;k++){ctx.beginPath();ctx.arc(x,y,r*k/4,0,Math.PI*2);ctx.stroke()}ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.stroke();let a=phase*.6;ctx.globalAlpha=.12;ctx.fillStyle=colors.accent;ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,r,a-.5,a);ctx.closePath();ctx.fill();ctx.globalAlpha=.8;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);ctx.stroke();for(let i=0;i<7;i++){let b=i*Math.PI*2/7-.8,rr=r*(.46+(i%3)*.16);let px=x+Math.cos(b)*rr,py=y+Math.sin(b)*rr;ctx.beginPath();ctx.arc(px,py,3,0,Math.PI*2);ctx.fill();ctx.font='10px monospace';ctx.fillText(String(i+1).padStart(2,'0'),px+6,py-5)}ctx.globalAlpha=1}
+function drawAll(){for(const c of canvases){if(!c.ctx||!c.w||!c.h||!c.el.getClientRects().length)continue;({tunnel:drawTunnel,signal:drawSignal,radar:drawRadar}[c.id])(c)}}
+function active(){return motionAllowed()&&!document.hidden&&canvases.some(c=>c.ctx&&c.el.getClientRects().length)}
+function reportFPS(now){if(now-lastReport>=900){renderRate=Math.round(frames*1000/(now-lastReport));frames=0;lastReport=now;$('fps').textContent=renderRate+' fps'}}
+function frame(now){raf=0;if(!active()){refreshAnimation();return}const interval={low:100,normal:40,high:22}[prefs.intensity];if(now-lastDraw>=interval){phase+=Math.min((now-(lastDraw||now))/1000,.15);lastDraw=now;drawAll();frames++;reportFPS(now);if(mode==='cinematic'&&now-cineLast>=900){renderCinema();cineLast=now}}raf=requestAnimationFrame(frame)}
+function refreshAnimation(){if(raf)cancelAnimationFrame(raf);raf=0;lastDraw=0;frames=0;lastReport=performance.now();const play=active();$('visual-state').textContent=play?'RENDERING':'PAUSED';$('fps').textContent=play?'Measuring…':'Paused';if(play)raf=requestAnimationFrame(frame);else drawAll()}
+const cinemaMessages=['[ SIM ] Vector field initialized','[ SIM ] Signal channel synchronized','[ SIM ] Synthetic telemetry received','[ SIM ] Virtual gateway ready','[ SIM ] Generating hexadecimal sample','[ SIM ] Demo integrity check passed','[ SIM ] Virtual node online','[ SIM ] Fictional session stable'];
+function renderCinema(reset=false){const target=$('cinema-log');if(reset){target.textContent='';cinemaIndex=0}let line=document.createElement('div');line.textContent=new Date().toLocaleTimeString()+'  '+cinemaMessages[cinemaIndex++%cinemaMessages.length];target.append(line);while(target.children.length>7)target.firstChild.remove();target.scrollTop=target.scrollHeight}
+function updateDiagnostics(){const online=navigator.onLine;$('connection').textContent=online?'Online':'Offline';$('connection').parentElement.classList.toggle('offline',!online);$('online').textContent=online?'Online':'Offline';$('viewport').textContent=innerWidth+' × '+innerHeight;$('transport').textContent=location.protocol==='https:'?'HTTPS':location.protocol==='http:'?'HTTP':'Local';$('secure').textContent=isSecureContext?'Available':'Unavailable';$('canvas-status').textContent=canvases.every(c=>c.ctx)?'Available':'Unavailable';$('crypto-status').textContent=crypto.subtle?'Available':'Unavailable';$('motion-status').textContent=motionQuery.matches?'Reduced':'Standard';$('density').textContent=(devicePixelRatio||1).toFixed(2)+'×';$('language').textContent=navigator.language||'Unknown'}
+let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{resizeCanvases();updateDiagnostics()},90)});window.addEventListener('online',updateDiagnostics);window.addEventListener('offline',updateDiagnostics);document.addEventListener('visibilitychange',refreshAnimation);window.addEventListener('pageshow',()=>{resizeCanvases();refreshAnimation()});motionQuery.addEventListener?.('change',()=>{applyPreferences()});
+if('ResizeObserver'in window){const ro=new ResizeObserver(()=>resizeCanvases());canvases.forEach(c=>ro.observe(c.el.parentElement))}
+const log=$('terminal-log');let history=[],historyIndex=0;
+function print(text,type=''){const d=document.createElement('div');d.textContent=text;d.className=type;log.append(d);while(log.children.length>140)log.firstChild.remove();log.scrollTop=log.scrollHeight}
+function diagnostics(){updateDiagnostics();print('[ LOCAL ] Browser online flag: '+navigator.onLine+'\n[ LOCAL ] Viewport: '+innerWidth+' × '+innerHeight+' CSS px\n[ LOCAL ] Secure context: '+isSecureContext+'\n[ LOCAL ] Canvas: '+canvases.every(c=>!!c.ctx)+'\n[ LOCAL ] Web Crypto: '+!!crypto.subtle+'\n[ LOCAL ] Motion preference: '+(motionQuery.matches?'reduced':'standard')+'\n[ DONE ] No external network requests.');award('diagnostic')}
+$('run-diagnostics').onclick=()=>{beep();diagnostics()};
+const publicHelp='help | status | scan | neofetch | date | clear | history | missions\ndiagnostics | operator | lab | radar | cinematic | home | contact\ntheme <matrix|cyberpunk|amber|ice|red|diamond> | rain / play / pause | config\nscan checks this browser only. Hidden commands remain undisclosed.';
+function run(raw){const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd)return;beep();history.push(raw);if(history.length>50)history.shift();historyIndex=history.length;print('operator@os:~$ '+raw,'command');award('operator');
+ if(Object.hasOwn(views,cmd)){setMode(cmd,true);return}if(cmd==='home'){location.href='../';return}if(cmd==='contact'){location.href='../contact/';return}
+ if(cmd.startsWith('theme ')){const t=cmd.slice(6);if(themes.includes(t)){setPreference('theme',t);print('Theme applied: '+t)}else print('Unknown theme. Type help.','warn');return}
+ switch(cmd){case 'help':print(publicHelp);break;case 'status':case 'scan':diagnostics();break;case 'neofetch':print('ROSHANRAVAN OS — CYBER OPERATIONS v2.3.0\nEngine: original procedural canvas\nWorkspace: '+mode+'\nRuntime: local browser\nData: no external requests\nMode: '+prefs.motion);break;case 'date':print(new Date().toLocaleString());break;case 'clear':log.replaceChildren();break;case 'history':print(history.slice(0,-1).join('\n')||'No earlier commands.');break;case 'missions':print(earned.size+' / '+missions.length+' achievements unlocked. Hint: look for the ghost protocol.');break;case 'ghost protocol':award('hidden');print('[ SIMULATION ] Ghost protocol discovered. Operator recognized.');break;case 'rain':print('Procedural animation: '+(motionAllowed()?'enabled':'paused')+' / '+prefs.intensity);break;case 'play':setPreference('motion','play');print('Animation enabled.');break;case 'pause':setPreference('motion','pause');print('Animation paused.');break;case 'config':if($('settings').hidden)toggleSettings();break;default:print('Unknown local command. Type help.','warn')}
 }
-
-Point.prototype.rotateZ = function (angleZ) {
-    var cosZ = Math.cos(angleZ),
-        sinZ = Math.sin(angleZ),
-        x1 = this.x * cosZ - this.y * sinZ,
-        y1 = this.y * cosZ + this.x * sinZ;
-
-    this.x = x1;
-    this.y = y1;
-}
-
-Point.prototype.map2D = function () {
-    var scaleX = focal / (focal + this.z + this.cZ),
-        scaleY = focal / (focal + this.z + this.cZ);
-
-    this.xPos = vpx + (this.cX + this.x) * scaleX;
-    this.yPos = vpy + (this.cY + this.y) * scaleY;
-};
-
-// Init graphics stuff
-var squares = [],
-    focal = canvas.width / 2,
-    vpx = canvas.width / 2,
-    vpy = canvas.height / 2,
-    barVals = [],
-    sineVal = 0;
-
-/* fake console stuff */
-var commandStart = ['Performing DNS Lookups for', 
-                'Searching ', 
-                'Analyzing ', 
-                'Estimating Approximate Location of ', 
-                'Compressing ', 
-                'Requesting Authorization From : ', 
-                'wget -a -t ', 
-                'tar -xzf ', 
-                'Entering Location ', 
-                'Compilation Started of ',
-                 'Downloading '],
-    commandParts = ['Data Structure', 
-                    'http://wwjd.com?au&2', 
-                    'Texture', 
-                    'TPS Reports', 
-                    ' .... Searching ... ', 
-                    'http://zanb.se/?23&88&far=2', 
-                    'http://ab.ret45-33/?timing=1ww'],
-    commandResponses = ['Authorizing ', 
-                 'Authorized...', 
-                 'Access Granted..', 
-                 'Going Deeper....', 
-                 'Compression Complete.', 
-                 'Compilation of Data Structures Complete..', 
-                 'Entering Security Console...', 
-                 'Encryption Unsuccesful Attempting Retry...', 
-                 'Waiting for response...', 
-                 '....Searching...', 
-                 'Calculating Space Requirements '
-                ],
-    isProcessing = false,
-    processTime = 0,
-    lastProcess = 0;
-
-
-function render() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    squares.sort(function (a, b) {
-        return b.dist - a.dist;
-    });
-    for (var i = 0, len = squares.length; i < len; i++) {
-        squares[i].update();
-        squares[i].render();
-    }
-    
-    ctxBars.clearRect(0, 0, canvasBars.width, canvasBars.height);
-    
-    ctxBars.beginPath();
-    var y = canvasBars.height/6;
-    ctxBars.moveTo(0,y);
-    
-    for(i = 0; i < canvasBars.width; i++){
-        var ran = (Math.random()*20)-10;
-        if(Math.random() > 0.98){
-             ran = (Math.random()*50)-25   
-        }
-        ctxBars.lineTo(i, y + ran);
-    }
-    
-    ctxBars.stroke();
-    
-    for(i = 0; i < canvasBars.width; i+=20){
-        if(!barVals[i]){
-            barVals[i] = {
-                val : Math.random()*(canvasBars.height/2),
-                freq : 0.1,
-                sineVal : Math.random()*100
-            };
-        }
-        
-        barVals[i].sineVal+=barVals[i].freq;
-        barVals[i].val+=Math.sin(barVals[i].sineVal*Math.PI/2)*5;
-        ctxBars.fillRect(i+5,canvasBars.height,15,-barVals[i].val);
-    }
-    
-    requestAnimationFrame(render);
-}
-
-function consoleOutput(){
-    var textEl = document.createElement('p');
-    
-    if(isProcessing){
-        textEl = document.createElement('span');
-        textEl.textContent += Math.random() + " ";
-        if(Date.now() > lastProcess + processTime){
-            isProcessing = false;   
-        }
-    }else{
-        var commandType = ~~(Math.random()*4);
-        switch(commandType){
-            case 0:
-                textEl.textContent = commandStart[~~(Math.random()*commandStart.length)] + commandParts[~~(Math.random()*commandParts.length)];
-                break;
-            case 3: 
-                isProcessing = true;
-                processTime = ~~(Math.random()*5000);
-                lastProcess = Date.now();
-            default:
-                 textEl.textContent = commandResponses[~~(Math.random()*commandResponses.length)];
-            break;
-        }
-    }
-
-    outputConsole.scrollTop = outputConsole.scrollHeight;
-    outputConsole.appendChild(textEl);
-    
-    if (outputConsole.scrollHeight > window.innerHeight) {
-       var removeNodes = outputConsole.querySelectorAll('*');
-       for(var n = 0; n < ~~(removeNodes.length/3); n++){
-            outputConsole.removeChild(removeNodes[n]);
-        }
-    }
-    
-    setTimeout(consoleOutput, ~~(Math.random()*200));
-}
-
-
-setTimeout(function(){   
-      canvas.width = (window.innerWidth/3)*2;
-      canvas.height = window.innerHeight / 3;
-
-      canvasBars.width = window.innerWidth/3;
-      canvasBars.height = canvas.height;
-
-      outputConsole.style.height = (window.innerHeight / 3) * 2 + 'px';
-      outputConsole.style.top = window.innerHeight / 3 + 'px';
-  
-      focal = canvas.width / 2;
-      vpx = canvas.width / 2;
-      vpy = canvas.height / 2;
-
-      for (var i = 0; i < 15; i++) {
-          squares.push(new Square(-300 + (i * 200)));
-      }
-  
-      ctx.strokeStyle = ctxBars.strokeStyle = ctxBars.fillStyle = '#00FF00';
-  
-      render();
-      consoleOutput();
-}, 200);
-
-window.addEventListener('resize', function(){
-      canvas.width = (window.innerWidth/3)*2;
-      canvas.height = window.innerHeight / 3;
-
-      canvasBars.width = window.innerWidth/3;
-      canvasBars.height = canvas.height;
-
-      outputConsole.style.height = (window.innerHeight / 3) * 2 + 'px';
-      outputConsole.style.top = window.innerHeight / 3 + 'px';
-  
-      focal = canvas.width / 2;
-      vpx = canvas.width / 2;
-      vpy = canvas.height / 2;
-      ctx.strokeStyle = ctxBars.strokeStyle = ctxBars.fillStyle = '#00FF00';
-});
+$('terminal-form').addEventListener('submit',e=>{e.preventDefault();const v=$('command').value;$('command').value='';run(v)});
+$('command').addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();historyIndex=Math.min(history.length,Math.max(0,historyIndex+(e.key==='ArrowUp'?-1:1)));$('command').value=history[historyIndex]||''}});
+$('terminal-help').onclick=()=>run('help');$('terminal-clear').onclick=()=>run('clear');document.querySelectorAll('[data-command]').forEach(b=>b.onclick=()=>run(b.dataset.command));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(mode==='cinematic'){setMode(previousMode,true);return}if(!$('settings').hidden){toggleSettings();$('settings-toggle').focus()}}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setMode('operator',true)}});
+const examples={firewall:{text:'[ FICTIONAL ] An unexpected connection request appears in a demo firewall log. The source is not authenticated. What should the operator do?',options:['Deny and review the event','Allow it without verification','Disable the firewall'],right:0,explain:'Denying an unexpected request and reviewing logs is the cautious response.'},phishing:{text:'[ FICTIONAL ] A message claims to be from support and asks for account credentials. What should you do?',options:['Enter credentials','Verify through a known official channel','Forward the link to everyone'],right:1,explain:'Verify through a trusted channel and report suspicious messages.'},integrity:{text:'[ FICTIONAL ] A checksum no longer matches a reference value. What should the operator do?',options:['Ignore the mismatch','Overwrite the reference checksum','Isolate the file and verify its source'],right:2,explain:'Preserve the evidence and investigate the expected source before using the file.'}};
+$('start-scenario').onclick=()=>{const scenario=examples[$('scenario').value];$('scenario-output').textContent=scenario.text;$('scenario-actions').replaceChildren();scenario.options.forEach((opt,i)=>{const b=document.createElement('button');b.textContent=opt;b.onclick=()=>{if(i===scenario.right){$('scenario-output').textContent='[ SIMULATION COMPLETE ] '+scenario.explain;award('scenario');$('scenario-actions').replaceChildren()}else{$('scenario-output').textContent='[ TRY AGAIN ] '+scenario.text;b.disabled=true}};$('scenario-actions').append(b)})};
+$('scenario').onchange=()=>{$('scenario-actions').replaceChildren();$('scenario-output').textContent='Choose Start simulation.'};
+const enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true});let cryptoTask=0;
+function bytesBase64(bytes){let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s)}
+function hex(bytes){return [...bytes].map(x=>x.toString(16).padStart(2,'0')).join('')}
+document.querySelectorAll('[data-crypto]').forEach(b=>b.onclick=async()=>{let ticket=++cryptoTask;const input=$('crypto-input').value;let result;try{switch(b.dataset.crypto){case 'hash':if(!crypto.subtle)throw Error('SHA-256 requires a secure context.');result=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(input))));break;case 'encode':result=bytesBase64(enc.encode(input));break;case 'decode':result=dec.decode(Uint8Array.from(atob(input.trim()),c=>c.charCodeAt(0)));break}if(ticket!==cryptoTask)return;$('crypto-result').value=result;award('crypto')}catch(e){if(ticket===cryptoTask)$('crypto-result').value='Unable to process: '+e.message}});
+$('clear-crypto').onclick=()=>{cryptoTask++;$('crypto-input').value='';$('crypto-result').value='';$('hex-output').textContent=''};
+$('copy-crypto').onclick=async()=>{if(!$('crypto-result').value)return;try{await navigator.clipboard.writeText($('crypto-result').value);notice('Result copied.')}catch{$('crypto-result').focus();$('crypto-result').select();notice('Select Copy from your browser.')}};
+function formatHex(bytes){const lines=[];for(let i=0;i<Math.min(bytes.length,512);i+=16){const chunk=bytes.slice(i,i+16);lines.push(i.toString(16).padStart(4,'0')+'  '+[...chunk].map(n=>n.toString(16).padStart(2,'0')).join(' ').padEnd(47)+'  '+[...chunk].map(n=>n>=32&&n<=126?String.fromCharCode(n):'.').join(''))}if(bytes.length>512)lines.push('… first 512 bytes of '+bytes.length);return lines.join('\n')||'(empty input)'}
+$('hex-text').onclick=()=>{$('hex-output').textContent=formatHex(enc.encode($('crypto-input').value));award('crypto')};$('hex-demo').onclick=()=>{$('hex-output').textContent=formatHex(crypto.getRandomValues(new Uint8Array(96)))};
+print('[ OK ] ROSHANRAVAN OS Cyber Operations v2.3.0');print('[ OK ] Local session initialized');print('[ SIM ] Visual telemetry is synthetic.');print('Type help to explore. No external systems are accessed.','muted');
+applyPreferences();setMode('diagnostics');
+})();
