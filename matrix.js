@@ -1,137 +1,38 @@
 (() => {
-  "use strict";
-  const canvas = document.getElementById("canvas");
-  const ctx = canvas.getContext("2d", {alpha:false});
-  if (!ctx) return;
-  const glyphs = "0123456789アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
-  const size = 16;
-  let width, height, drops, atlas, cellPx, rows, last = 0, raf = 0, mode = 'auto', intensity = 'normal';
-  const frameIntervals = {low:100, normal:50, high:32};
-  try { const v=localStorage.getItem('mx-rain-intensity'); if (Object.hasOwn(frameIntervals,v)) intensity=v; } catch(e) {}
-  let lastDraw = performance.now(), frames = 0, recoveries = 0;
-  try { const saved = localStorage.getItem('mx-rain-mode'); if (['auto','play','pause'].includes(saved)) mode = saved; } catch(e) {}
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const running = () => mode !== 'pause' && (mode === 'play' || !motion.matches) && !document.hidden;
-  // Render a finite trail onto a genuinely black framebuffer on every draw.
-  // Repeated translucent black overlays can quantize to a nonzero RGB residue.
-  const randomGlyph = () => Math.floor(Math.random() * glyphs.length);
-  const randomLength = () => 15 + Math.floor(Math.random() * 15);
-  function makeDrop(initial = false) {
-    const length = randomLength();
-    return {
-      head: initial ? Math.floor(Math.random() * rows) : -Math.floor(Math.random() * 12),
-      length,
-      glyphs: Array.from({length}, randomGlyph),
-      delay: Math.floor(Math.random() * 18),
-      bright: Math.random() < .12
-    };
-  }
-  function makeAtlas(dpr) {
-    cellPx = Math.ceil(size * dpr);
-    atlas = document.createElement("canvas");
-    atlas.width = cellPx * glyphs.length;
-    atlas.height = cellPx * 2;
-    const a = atlas.getContext("2d");
-    a.font = Math.round(cellPx * .96) + "px monospace";
-    a.textBaseline = "middle";
-    a.textAlign = "center";
-    for (let shade = 0; shade < 2; shade++) {
-      a.fillStyle = shade ? "#caffbf" : "#39ff14";
-      for (let i = 0; i < glyphs.length; i++) {
-        a.save();
-        a.beginPath();
-        a.rect(i * cellPx, shade * cellPx, cellPx, cellPx);
-        a.clip();
-        a.fillText(glyphs[i], (i + .5) * cellPx, (shade + .5) * cellPx);
-        a.restore();
-      }
-    }
-  }
-  function resize() {
-    width = window.innerWidth;
-    height = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, width <= 600 ? 1.5 : 2);
-    canvas.width = Math.max(1, Math.round(width * dpr));
-    canvas.height = Math.max(1, Math.round(height * dpr));
-    ctx.setTransform(canvas.width / Math.max(1, width), 0, 0, canvas.height / Math.max(1, height), 0, 0);
-    rows = Math.ceil(height / size);
-    makeAtlas(dpr);
-    drops = Array.from({length: Math.ceil(width / size)}, () => makeDrop(true));
-  }
-  function draw() {
-    lastDraw = performance.now(); frames++;
-    // Clear every physical pixel, including edges on fractional DPR screens.
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.restore();
-    drops.forEach((drop, i) => {
-      const x = i * size;
-      for (let age = 0; age < drop.length; age++) {
-        const y = drop.head - age;
-        if (y < 0 || y >= rows) continue;
-        const t = 1 - age / drop.length;
-        // A smooth fade with a finite cutoff; no prior pixels survive a frame.
-        ctx.globalAlpha = age === 0 ? 1 : .68 * t * t;
-        const shade = age === 0 && drop.bright ? 1 : 0;
-        ctx.drawImage(atlas, drop.glyphs[age] * cellPx, shade * cellPx, cellPx, cellPx,
-          x, y * size, size, size);
-      }
-      if (drop.head > rows + drop.length + drop.delay) {
-        drops[i] = makeDrop();
-      } else {
-        drop.head++;
-        drop.glyphs.pop();
-        drop.glyphs.unshift(randomGlyph());
-      }
-    });
-    ctx.globalAlpha = 1;
-  }
-  function frame(now) {
-    raf = 0;
-    if (!running()) return;
-    if (now - last >= frameIntervals[intensity]) { draw(); last = now; }
-    raf = requestAnimationFrame(frame);
-  }
-  function sync() {
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0;
-    last = 0;
-    lastDraw = performance.now();
-    if (running()) raf = requestAnimationFrame(frame);
-  }
-  resize();
-  draw();
-  sync();
-  window.addEventListener("resize", () => { resize(); draw(); sync(); });
-  document.addEventListener("visibilitychange", sync);
-  window.addEventListener("pageshow", sync);
-  window.addEventListener("focus", sync);
-  if (motion.addEventListener) motion.addEventListener("change", sync);
-  else if (motion.addListener) motion.addListener(sync);
-  window.addEventListener("matrix-control", e => {
-    if (["auto","play","pause"].includes(e.detail)) mode = e.detail;
-    if (e.detail === "restart") { resize(); draw(); mode = "play"; }
-    try { localStorage.setItem('mx-rain-mode', mode); } catch(e) {}
-    sync();
-  });
-  window.addEventListener("matrix-intensity", e => {
-    if (!Object.hasOwn(frameIntervals,e.detail)) return;
-    intensity=e.detail;
-    try {localStorage.setItem('mx-rain-intensity',intensity)} catch(e) {}
-    sync();
-  });
-  // Recover initialization without converting automatic motion into forced play.
-  setTimeout(() => { if (running()) { resize(); draw(); sync(); } }, 2000);
-  // Recover stalled scheduling without overriding accessibility or intentional pause.
-  setInterval(() => {
-    if (!running() || performance.now() - lastDraw < 1800) return;
-    recoveries++;
-    draw();
-    sync();
-  }, 1000);
-  window.matrixRainStatus = () => ({mode, intensity, renderer:"finite-trails", reducedMotion:motion.matches, running:!!raf, visible:!document.hidden, frames, recoveries, lastFrameAgeMs:Math.round(performance.now()-lastDraw)});
+"use strict";
+const canvas=document.getElementById("canvas"),ctx=canvas.getContext("2d",{alpha:false});if(!ctx)return;
+const original="0123456789アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
+const sets={original,binary:"01",hex:"0123456789ABCDEF",ascii:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*+-=<>",mixed:original+"ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&*+-="};
+const defaults={speed:100,density:100,size:16,length:22,brightness:100,glow:false,variation:false,glyphs:"original",direction:"down",fade:"smooth",highlight:"pale",fps:"auto",color:"#39ff14",headColor:"#caffbf",preset:"original"};
+const presets={original:{},cinematic:{speed:55,density:75,size:18,length:42,brightness:85,variation:true,fade:"gradual",fps:"60"},heavy:{speed:145,density:100,size:12,length:35,variation:true,fps:"30"},minimal:{speed:65,density:25,size:18,length:14,brightness:75,fps:"30"},cyberpunk:{speed:110,density:80,size:15,length:28,variation:true,glow:true,color:"#ff4bea",headColor:"#70f6ff",highlight:"custom",glyphs:"mixed"},oled:{speed:45,density:35,size:16,length:18,brightness:60,fps:"30",variation:true},binary:{glyphs:"binary",speed:85,density:75,size:17,length:30,variation:true}};
+const ranges={speed:[10,300],density:[10,100],size:[8,40],length:[5,80],brightness:[10,100]};
+const enums={glyphs:Object.keys(sets),direction:["down","up","alternating"],fade:["sharp","smooth","gradual"],highlight:["pale","matching","white","custom"],fps:["auto","15","30","60"],preset:[...Object.keys(presets),"custom"]};
+let settings={...defaults};
+function normalize(input){const next={...defaults};for(const [k,range] of Object.entries(ranges)){const n=Number(input[k]);if(Number.isFinite(n))next[k]=Math.round(Math.min(range[1],Math.max(range[0],n)))}for(const [k,v] of Object.entries(enums))if(v.includes(input[k]))next[k]=input[k];for(const k of ["glow","variation"])if(typeof input[k]==="boolean")next[k]=input[k];for(const k of ["color","headColor"])if(typeof input[k]==="string"&&/^#[0-9a-f]{6}$/i.test(input[k]))next[k]=input[k];return next}
+try{settings=normalize({...defaults,...JSON.parse(localStorage.getItem("mx-rain-studio-v1")||"{}")})}catch{}
+let theme="classic";try{theme=localStorage.getItem("mx-theme")||"classic"}catch{}
+let width,height,rows,drops,atlas,cellPx,dpr,last=0,lastUpdate=0,raf=0,mode="auto",intensity="normal",frames=0,recoveries=0,lastDraw=performance.now();
+const frameIntervals={low:100,normal:50,high:32};
+try{const i=localStorage.getItem("mx-rain-intensity");if(Object.hasOwn(frameIntervals,i))intensity=i;const m=localStorage.getItem("mx-rain-mode");if(["auto","play","pause"].includes(m))mode=m}catch{}
+const motion=matchMedia("(prefers-reduced-motion: reduce)"),running=()=>mode!=="pause"&&(mode==="play"||!motion.matches)&&!document.hidden;
+const chars=()=>sets[settings.glyphs],randomGlyph=()=>Math.floor(Math.random()*chars().length);
+function makeDrop(i,initial=false){const length=Math.max(2,Math.round(settings.length*(.68+Math.random()*.64)));return {i,head:initial?Math.random()*rows:-Math.random()*12,length,dir:settings.direction==="up"?-1:settings.direction==="alternating"&&i%2?-1:1,rate:settings.variation?.55+Math.random()*.9:1,glyphs:Array.from({length},randomGlyph),delay:Math.floor(Math.random()*18),bright:Math.random()<.12}}
+function makeAtlas(){const glyphs=chars(),size=settings.size;cellPx=Math.ceil(size*dpr);atlas=document.createElement("canvas");atlas.width=cellPx*glyphs.length;atlas.height=cellPx*2;const a=atlas.getContext("2d");a.font=Math.round(cellPx*.96)+"px monospace";a.textBaseline="middle";a.textAlign="center";const color=theme==="custom"?settings.color:"#39ff14",head=settings.highlight==="matching"?color:settings.highlight==="white"?"#ffffff":settings.highlight==="custom"?settings.headColor:"#caffbf";for(let shade=0;shade<2;shade++){a.fillStyle=shade?head:color;for(let i=0;i<glyphs.length;i++){a.save();a.beginPath();a.rect(i*cellPx,shade*cellPx,cellPx,cellPx);a.clip();if(settings.glow){a.shadowColor=a.fillStyle;a.shadowBlur=cellPx*.21}a.fillText(glyphs[i],(i+.5)*cellPx,(shade+.5)*cellPx);a.restore()}}}
+function resize(){width=Math.max(1,innerWidth);height=Math.max(1,innerHeight);dpr=Math.min(devicePixelRatio||1,width<=600?1.5:2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);rows=Math.ceil(height/settings.size);makeAtlas();const cols=Math.ceil(width/settings.size),n=Math.max(1,Math.round(cols*settings.density/100));drops=Array.from({length:n},(_,k)=>makeDrop(Math.floor(k*cols/n),true))}
+function advance(dt){const speed=320/settings.size*settings.speed/100;for(let i=0;i<drops.length;i++){let d=drops[i],old=Math.floor(d.head);d.head+=speed*d.rate*dt;const ticks=Math.min(d.length,Math.max(0,Math.floor(d.head)-old));for(let k=0;k<ticks;k++){d.glyphs.pop();d.glyphs.unshift(randomGlyph())}if(d.head>rows+d.length+d.delay)drops[i]=makeDrop(d.i)}}
+function draw(){lastDraw=performance.now();frames++;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle="#000";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();const size=settings.size,brightness=settings.brightness/100;for(const d of drops){for(let age=0;age<d.length;age++){const y=d.dir===1?d.head-age:rows-1-(d.head-age);if(y<-1||y>=rows)continue;const t=1-age/d.length;let alpha=age===0?1:settings.fade==="sharp"?.75:settings.fade==="gradual"?.85*t:.68*t*t;ctx.globalAlpha=alpha*brightness;const shade=age===0&&(d.bright||settings.highlight!=="pale")?1:0;ctx.drawImage(atlas,d.glyphs[age]*cellPx,shade*cellPx,cellPx,cellPx,d.i*size,y*size,size,size)}}ctx.globalAlpha=1}
+function interval(){return settings.fps==="auto"?frameIntervals[intensity]:1000/Number(settings.fps)}
+function frame(now){raf=0;if(!running())return;if(!lastUpdate)lastUpdate=now;const dt=Math.min(.12,(now-lastUpdate)/1000);if(!last||now-last>=interval()-1){advance(dt);lastUpdate=now;draw();last=now}raf=requestAnimationFrame(frame)}
+function sync(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;lastUpdate=0;lastDraw=performance.now();if(running())raf=requestAnimationFrame(frame)}
+function save(){try{localStorage.setItem("mx-rain-studio-v1",JSON.stringify(settings))}catch{}}
+function publish(){window.dispatchEvent(new CustomEvent("matrix-studio-change",{detail:{...settings}}))}
+function apply(input,preset="custom"){const old=settings;settings=normalize({...settings,...input,preset});save();if(["size","density","length","direction","glyphs","variation"].some(k=>settings[k]!==old[k]))resize();else if(["color","headColor","glow","highlight"].some(k=>settings[k]!==old[k]))makeAtlas();draw();sync();publish()}
+window.matrixRainStudio={get:()=>({...settings}),apply:input=>apply(input),preset:name=>{if(Object.hasOwn(presets,name)){apply({...defaults,...presets[name]},name);if(name==="cyberpunk")window.dispatchEvent(new CustomEvent("matrix-studio-theme",{detail:"custom"}));else window.dispatchEvent(new CustomEvent("matrix-studio-theme",{detail:"classic"}))}},reset:()=>{apply(defaults,"original");window.dispatchEvent(new CustomEvent("matrix-studio-theme",{detail:"classic"}))}};
+resize();draw();sync();publish();
+window.addEventListener("resize",()=>{resize();draw();sync()});document.addEventListener("visibilitychange",sync);window.addEventListener("pageshow",sync);window.addEventListener("focus",sync);motion.addEventListener?.("change",sync);
+window.addEventListener("matrix-control",e=>{if(["auto","play","pause"].includes(e.detail))mode=e.detail;if(e.detail==="restart"){resize();draw();mode="play"}try{localStorage.setItem("mx-rain-mode",mode)}catch{}sync()});
+window.addEventListener("matrix-intensity",e=>{if(!Object.hasOwn(frameIntervals,e.detail))return;intensity=e.detail;try{localStorage.setItem("mx-rain-intensity",intensity)}catch{}sync()});
+window.addEventListener("matrix-theme",e=>{theme=e.detail;makeAtlas();draw()});
+setTimeout(()=>{if(running()&&frames<3){resize();draw();sync()}},2000);setInterval(()=>{if(running()&&performance.now()-lastDraw>=1800){recoveries++;draw();sync()}},1000);
+window.matrixRainStatus=()=>({mode,intensity,renderer:"finite-trails",reducedMotion:motion.matches,running:!!raf,visible:!document.hidden,frames,recoveries,lastFrameAgeMs:Math.round(performance.now()-lastDraw),studio:{...settings}});
 })();
-
