@@ -10,12 +10,12 @@ function save(){try{localStorage.setItem('rr-cyber-settings-v23',JSON.stringify(
 let audioContext;
 function beep(){if(!prefs.sound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioContext??=new AC();audioContext.resume().catch(()=>{});const o=audioContext.createOscillator(),g=audioContext.createGain();o.type='sine';o.frequency.value=620;g.gain.setValueAtTime(.015,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+.07);o.connect(g);g.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+.075)}catch{}}
 let noticeTimer;function notice(msg){$('notice').hidden=false;$('notice').textContent=msg;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,3800)}
-const missions=[['diagnostic','System Analyst','Run local diagnostics'],['operator','Command Operator','Execute a terminal command'],['crypto','Cipher Apprentice','Transform sample text'],['scenario','Incident Responder','Complete a simulated incident'],['radar','Network Navigator','Open the project radar'],['hidden','Ghost Protocol','Discover the hidden command']];
+const missions=[['diagnostic','System Analyst','Run local diagnostics'],['operator','Command Operator','Execute a terminal command'],['crypto','Cipher Apprentice','Transform sample text'],['scenario','Incident Responder','Complete an incident response exercise'],['radar','Network Navigator','Open the project radar'],['hidden','Ghost Protocol','Discover the hidden command']];
 let earned=new Set();try{const data=JSON.parse(localStorage.getItem('rr-cyber-missions-v23')||'[]');if(Array.isArray(data))earned=new Set(data.filter(x=>missions.some(m=>m[0]===x)))}catch{}
 function renderMissions(){const list=$('mission-list');list.replaceChildren();for(const [id,name,desc] of missions){const box=document.createElement('div');box.className='mission'+(earned.has(id)?' complete':'');const mark=document.createElement('span');mark.className='mark';mark.textContent=earned.has(id)?'✓':'◇';const copy=document.createElement('div');const title=document.createElement('b'),sub=document.createElement('small');title.textContent=id==='hidden'&&!earned.has(id)?'Classified':name;sub.textContent=id==='hidden'&&!earned.has(id)?'A hidden protocol awaits.':desc;copy.append(title,sub);box.append(mark,copy);list.append(box)}$('mission-count').textContent=earned.size+' / '+missions.length;$('mission-progress').value=earned.size}
 function award(id){if(earned.has(id))return;earned.add(id);try{localStorage.setItem('rr-cyber-missions-v23',JSON.stringify([...earned]))}catch{}renderMissions();notice('Achievement unlocked: '+missions.find(m=>m[0]===id)[1])}
 $('reset-missions').onclick=()=>{earned.clear();try{localStorage.removeItem('rr-cyber-missions-v23')}catch{}renderMissions();notice('Local mission progress reset.')};renderMissions();
-const views={diagnostics:['Cyber Operations','Local insight. Simulated cyberspace.'],operator:['Operator terminal','Explore commands and local tools.'],lab:['Cyber Lab','Practice defensive concepts in a fictional sandbox.'],radar:['Project Radar','A directory of real destinations. The radar is decorative.'],cinematic:['Cinematic mode','Procedural visualization, synthetic signals and a fictional system stream.']};
+const views={diagnostics:['Cyber Operations','Local intelligence. Cyberspace operations.'],operator:['Operator terminal','Explore commands and local tools.'],lab:['Cyber Lab','Defensive operations and local intelligence tools.'],radar:['Project Radar','Project directory and radar visualization.'],cinematic:['Cinematic mode','Procedural visualization, local signals and operations stream.']};
 let mode='diagnostics',previousMode='diagnostics';
 function setMode(next,focus=false){if(!Object.hasOwn(views,next))return;if(next==='cinematic'&&mode!=='cinematic')previousMode=mode;mode=next;document.body.classList.toggle('is-cinematic',mode==='cinematic');document.body.classList.toggle('is-operator',mode==='operator');
  for(const b of document.querySelectorAll('[data-mode]')){if(b.dataset.mode===mode)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
@@ -59,10 +59,10 @@ function updateMicUI(){
  const listening=!!micStream&&!!micAnalyser;
  $('mic-toggle').textContent=listening?'Stop microphone':micPending?'Cancel microphone':'Enable microphone';
  $('mic-toggle').setAttribute('aria-pressed',String(listening));
- $('audio-description').textContent=listening?'Real audio level · local only':micPending?'Waiting for permission':'Simulated listening · microphone off';
- $('audio-source').textContent=listening?'MIC LIVE':'DEMO';
- $('audio-state').textContent=listening?'LOCAL AUDIO INPUT':'LISTENING SIMULATION';
- $('audio-level').textContent=listening?'READY':'DEMO';
+ $('audio-description').textContent=listening?'Real audio level · local only':micPending?'Waiting for permission':'Waveform visualization · microphone off';
+ $('audio-source').textContent=listening?'MIC LIVE':'STANDBY';
+ $('audio-state').textContent=listening?'LOCAL AUDIO INPUT':'VISUAL SCAN';
+ $('audio-level').textContent=listening?'READY':'STANDBY';
  $('mic-indicator').textContent=listening?'● MIC ACTIVE':micPending?'PERMISSION PENDING':'OFF';
  $('mic-indicator').classList.toggle('active',listening);
 }
@@ -88,7 +88,7 @@ async function startMic(){
   micStream=stream;micContext=context;micAnalyser=analyser;micWave=new Uint8Array(analyser.fftSize);micFreq=new Uint8Array(analyser.frequencyBinCount);
   for(const track of stream.getTracks())track.addEventListener('ended',()=>{if(micStream===stream){stopMic();notice('Microphone disconnected.')}});
   micPending=false;updateMicUI();
- }catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());if(context)context.close().catch(()=>{});if(token===micToken){stopMic();notice('Microphone unavailable or permission declined. Simulated listening remains available.')}}
+ }catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());if(context)context.close().catch(()=>{});if(token===micToken){stopMic();notice('Microphone unavailable or permission declined. Waveform visualization remains available.')}}
 }
 $('mic-toggle').onclick=startMic;
 function drawSignal(c){
@@ -108,8 +108,8 @@ function drawAll(){for(const c of canvases){if(!c.ctx||!c.w||!c.h||!c.el.getClie
 function active(){return motionAllowed()&&!document.hidden&&canvases.some(c=>c.ctx&&c.el.getClientRects().length)}
 function reportFPS(now){if(now-lastReport>=900){renderRate=Math.round(frames*1000/(now-lastReport));frames=0;lastReport=now;$('fps').textContent=renderRate+' fps'}}
 function frame(now){raf=0;if(!active()){refreshAnimation();return}const interval={low:100,normal:40,high:22}[prefs.intensity];if(now-lastDraw>=interval){phase+=Math.min((now-(lastDraw||now))/1000,.15);lastDraw=now;drawAll();frames++;reportFPS(now);if(!streamPaused&&now-cineLast>={low:320,normal:170,high:90}[prefs.intensity]){renderActivity();cineLast=now}}raf=requestAnimationFrame(frame)}
-function refreshAnimation(){if(raf)cancelAnimationFrame(raf);raf=0;lastDraw=0;frames=0;lastReport=performance.now();const play=active();$('visual-state').textContent=play?'RENDERING':'PAUSED';$('fps').textContent=play?'Measuring…':'Paused';$('stream-status').textContent=play&&!streamPaused?'SIMULATION ACTIVE':'SIMULATION PAUSED';if(play)raf=requestAnimationFrame(frame);else drawAll()}
-// Self-contained browser-native procedural visual modules. All output is fictional.
+function refreshAnimation(){if(raf)cancelAnimationFrame(raf);raf=0;lastDraw=0;frames=0;lastReport=performance.now();const play=active();$('visual-state').textContent=play?'RENDERING':'PAUSED';$('fps').textContent=play?'Measuring…':'Paused';$('stream-status').textContent=play&&!streamPaused?'STREAM ACTIVE':'STREAM PAUSED';if(play)raf=requestAnimationFrame(frame);else drawAll()}
+// Self-contained browser-native procedural visual modules. Output is generated locally.
 const streamModules=['build','decode','network','integrity'];let streamPaused=false,streamStep=0;
 const hexWord=(n=8)=>Array.from({length:n},()=>Math.floor(Math.random()*16).toString(16)).join('');
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -129,7 +129,7 @@ function renderActivity(){
  while(target.children.length>160)target.firstChild.remove();
  target.scrollTop=target.scrollHeight;$('stream-module').textContent=kind.toUpperCase();
 }
-$('stream-pause').onclick=()=>{streamPaused=!streamPaused;$('stream-pause').setAttribute('aria-pressed',String(streamPaused));$('stream-pause').textContent=streamPaused?'▶ Resume stream':'Ⅱ Pause stream';$('stream-status').textContent=streamPaused||!motionAllowed()?'SIMULATION PAUSED':'SIMULATION ACTIVE'};
+$('stream-pause').onclick=()=>{streamPaused=!streamPaused;$('stream-pause').setAttribute('aria-pressed',String(streamPaused));$('stream-pause').textContent=streamPaused?'▶ Resume stream':'Ⅱ Pause stream';$('stream-status').textContent=streamPaused||!motionAllowed()?'STREAM PAUSED':'STREAM ACTIVE'};
 $('stream-clear').onclick=()=>{$('activity-log').replaceChildren();streamStep=0};
 $('stream-mode').onchange=()=>{$('activity-log').replaceChildren();streamStep=0;for(let i=0;i<10;i++)renderActivity()};
 for(let i=0;i<24;i++)renderActivity();
@@ -141,16 +141,17 @@ function print(text,type=''){const d=document.createElement('div');d.textContent
 function diagnostics(){updateDiagnostics();print('[ LOCAL ] Browser online flag: '+navigator.onLine+'\n[ LOCAL ] Viewport: '+innerWidth+' × '+innerHeight+' CSS px\n[ LOCAL ] Secure context: '+isSecureContext+'\n[ LOCAL ] Canvas: '+canvases.every(c=>!!c.ctx)+'\n[ LOCAL ] Web Crypto: '+!!crypto.subtle+'\n[ LOCAL ] Motion preference: '+(motionQuery.matches?'reduced':'standard')+'\n[ DONE ] No external network requests.');award('diagnostic')}
 $('run-diagnostics').onclick=()=>{beep();diagnostics()};
 const catalog=window.RRCommands;
-const navigation=catalog.routes, secretReplies=catalog.secrets;
+const navigation=catalog.routes, secretReplies=catalog.secrets,labCommands=catalog.labCommands;
 const localCommands=['help','status','scan','neofetch','date','clear','history','missions','diagnostics','operator','lab','radar','cinematic','home','theme','rain','play','pause','restart','auto','config','ls','ping','network','palette','map','mission','classic','hybrid','matrix-only','recent','exit','secrets','reset','site status','stream','briefing','privacy','agent'];
-const commands=[...new Set([...localCommands,...Object.keys(navigation),...Object.keys(catalog.extras),...themes.map(t=>'theme '+t),'theme classic'])];
+const commands=[...new Set([...localCommands,'tools','vault hint','privacy status','agent briefing',...Object.keys(labCommands),...Object.keys(navigation),...Object.keys(catalog.extras),...themes.map(t=>'theme '+t),'theme classic'])];
 for(const cmd of commands){const o=document.createElement('option');o.value=cmd;$('command-suggestions').append(o)}
 const publicHelp=[
  'NAVIGATION: whoami, projects, now, contact, mineralatlas, mineralatlas-web, wearcast, occulta1337, 1337, home, site status',
  'JEWELRY: jewelry, jewellery, jewerly, buy, sell, appraisal, appraise, concierge, jewelry-concierge, wholesale, dealer, trade, buy jewelry, sell jewelry, jewelry appraisal',
  'WORKSPACE: diagnostics, operator, lab, radar, cinematic, palette, map, mission, classic, hybrid, matrix-only, exit',
  'SYSTEM: status, scan, neofetch, ls, date, ping, network, config, theme, rain, play, pause, restart, auto, reset, clear, history, recent, missions, secrets',
- 'EXTRAS: matrix, fortune, oracle, morpheus, vault, unlock, rabbit, diamond, 42, sudo, redpill, bluepill, stream, briefing, privacy, agent',
+ 'CYBER LAB: tools · '+catalog.lab.map(t=>t.id).join(', '),
+ 'EXTRAS: matrix, fortune, oracle, morpheus, vault hint, unlock, rabbit, diamond, 42, sudo, redpill, bluepill, stream, briefing, privacy status, agent briefing',
  'THEMES: theme classic | matrix | cyberpunk | ice | amber | red | diamond | rainbow | purple | custom',
  '↑/↓ recall · Tab completes unique prefix · Ctrl+K opens operator. Hidden commands remain undisclosed.'
 ].join('\n');
@@ -163,6 +164,10 @@ function go(cmd){const destination=navigation[cmd];const key=canonical.find(k=>n
 function secrets(){const n=new Set(readList(secretStorage).filter(k=>secretKeys.includes(k))).size;const rank=n===secretKeys.length?'The Hidden Elite':n>=20?'Ghost Operator':n>=10?'The Analyst':n>=5?'Script Kiddie':n>=1?'Curious Human':'Unranked';return '[ SECRET DISCOVERY ] '+n+'/'+secretKeys.length+'\nRank: '+rank+'\nKeep exploring.'}
 function reveal(cmd){const found=new Set(readList(secretStorage).filter(k=>secretKeys.includes(k)));const before=found.size;found.add(cmd);saveList(secretStorage,[...found]);print(secretReplies[cmd]);if(before!==found.size&&[1,5,10,20,secretKeys.length].includes(found.size))print(secrets(),'muted')}
 function run(raw){const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd)return;beep();history.push(raw);if(history.length>50)history.shift();historyIndex=history.length;print('operator@os:~$ '+raw,'command');award('operator');
+ if(cmd==='tools'){print('CYBER LAB COMMANDS\n'+catalog.labHelp);return}
+ if(Object.hasOwn(labCommands,cmd)){const id=labCommands[cmd].id;const hash='#tool='+id;if(location.hash===hash)openLabTool(id);else location.hash=hash;return}
+ if(cmd==='vault hint'||cmd==='secret vault'){print(catalog.extras.vault);return}
+ if(cmd.startsWith('secret ')&&Object.hasOwn(secretReplies,cmd.slice(7))){reveal(cmd.slice(7));return}
  if(Object.hasOwn(views,cmd)){setMode(cmd,true);return}
  if(cmd==='home'){location.href='../';return}if(cmd==='site status'){go('status');return}
  if(cmd==='redpill'){setMode('diagnostics',true);return}
@@ -174,17 +179,17 @@ function run(raw){const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd
  case 'help':print(publicHelp);break;
  case 'palette':print('COMMAND CATALOG\n'+commands.join(' · '));$('command').focus();break;
  case 'status':case 'scan':diagnostics();break;
- case 'neofetch':print('ROSHANRAVAN OS — CYBER OPERATIONS v2.6.1\nEngine: local procedural canvas\nWorkspace: '+mode+'\nRuntime: local browser\nMode: '+prefs.motion);break;
+ case 'neofetch':print('ROSHANRAVAN OS — CYBER OPERATIONS v2.7.0\nEngine: local procedural canvas\nWorkspace: '+mode+'\nRuntime: local browser\nMode: '+prefs.motion);break;
  case 'date':print(new Date().toLocaleString());break;
  case 'ls':print('profile/  hack/  now/  contact/  status/\nProjects: MineralAtlas, MineralAtlas Web, WearCast, Jewelry Concierge, OCCULTA1337');break;
- case 'ping':print('PONG. Still alive. (Simulation; no network request)');break;
- case 'network':print('Browser online flag: '+navigator.onLine+'\n[ SIM ] MATRIX → GATEWAY → IDENTITY');break;
+ case 'ping':print('PONG. Still alive. (Local echo; no network request)');break;
+ case 'network':print('Browser online flag: '+navigator.onLine+'\n[ LOCAL ] MATRIX → GATEWAY → IDENTITY');break;
  case 'clear':log.replaceChildren();break;
  case 'history':print(history.slice(0,-1).join('\n')||'No earlier commands.');break;
  case 'recent':print(readList(recentStorage).filter(k=>canonical.includes(k)).join(' · ')||'No recent destinations.');break;
  case 'missions':print(earned.size+' / '+missions.length+' achievements unlocked. Hint: look for the ghost protocol.');break;
  case 'secrets':print(secrets());break;
- case 'ghost protocol':award('hidden');print('[ SIMULATION ] Ghost protocol discovered. Operator recognized.');break;
+ case 'ghost protocol':award('hidden');print('[ ACCESS ] Ghost protocol discovered. Operator recognized.');break;
  case 'rain':print('Procedural animation: '+(motionAllowed()?'enabled':'paused')+' / '+prefs.intensity);break;
  case 'play':setPreference('motion','play');print('Animation enabled.');break;
  case 'pause':setPreference('motion','pause');print('Animation paused.');break;
@@ -198,9 +203,9 @@ function run(raw){const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd
  case 'mission':print(earned.size+' / '+missions.length+' achievements unlocked.');$('mission-panel').scrollIntoView({block:'nearest'});break;
  case 'matrix-only':setMode('cinematic',true);break;
  case 'stream':print('[ LOCAL ] Stream module: '+$('stream-mode').value+' | '+(streamPaused?'paused':'ready'));break;
- case 'briefing':print('[ SIM ] FIELD BRIEFING\nObjective: investigate synthetic telemetry.\nRules: protect identity, verify evidence, trust no unknown input.\nNext: lab');break;
- case 'privacy':print('[ LOCAL ] No tracking or scanning.\nMicrophone: '+($('mic-toggle').getAttribute('aria-pressed')==='true'?'active':'off')+'\nInputs stay in this browser.');break;
- case 'agent':print('[ SIM ] Agent codename: '+pick(['NIGHTFALL','SPECTRE','OBSIDIAN','CIPHER'])+'-'+hexWord(4).toUpperCase()+'\nClearance: curious human.');break;
+ case 'briefing':print('[ OPS ] FIELD BRIEFING\nObjective: investigate local telemetry samples.\nRules: protect identity, verify evidence, trust no unknown input.\nNext: lab');break;
+ case 'privacy status':print('[ LOCAL ] No tracking or scanning.\nMicrophone: '+($('mic-toggle').getAttribute('aria-pressed')==='true'?'active':'off')+'\nInputs stay in this browser.');break;
+ case 'agent briefing':print('[ OPS ] Agent codename: '+pick(['NIGHTFALL','SPECTRE','OBSIDIAN','CIPHER'])+'-'+hexWord(4).toUpperCase()+'\nClearance: curious human.');break;
  default:print('Unknown local command. Type help.','warn')
  }
 }
@@ -208,9 +213,9 @@ $('terminal-form').addEventListener('submit',e=>{e.preventDefault();const v=$('c
 $('command').addEventListener('keydown',e=>{if(e.key==='Tab'&&$('command').value.trim()){const q=$('command').value.trim().toLowerCase();const matches=commands.filter(c=>c.startsWith(q));if(matches.length===1&&matches[0]!==q){e.preventDefault();$('command').value=matches[0]}return}if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();historyIndex=Math.min(history.length,Math.max(0,historyIndex+(e.key==='ArrowUp'?-1:1)));$('command').value=history[historyIndex]||''}});
 $('terminal-help').onclick=()=>run('help');$('terminal-clear').onclick=()=>run('clear');document.querySelectorAll('[data-command]').forEach(b=>b.onclick=()=>run(b.dataset.command));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(mode==='cinematic'){setMode(previousMode,true);return}if(!$('settings').hidden){toggleSettings();$('settings-toggle').focus()}}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setMode('operator',true)}});
-const examples={firewall:{text:'[ FICTIONAL ] An unexpected connection request appears in a demo firewall log. The source is not authenticated. What should the operator do?',options:['Deny and review the event','Allow it without verification','Disable the firewall'],right:0,explain:'Denying an unexpected request and reviewing logs is the cautious response.'},phishing:{text:'[ FICTIONAL ] A message claims to be from support and asks for account credentials. What should you do?',options:['Enter credentials','Verify through a known official channel','Forward the link to everyone'],right:1,explain:'Verify through a trusted channel and report suspicious messages.'},integrity:{text:'[ FICTIONAL ] A checksum no longer matches a reference value. What should the operator do?',options:['Ignore the mismatch','Overwrite the reference checksum','Isolate the file and verify its source'],right:2,explain:'Preserve the evidence and investigate the expected source before using the file.'}};
-$('start-scenario').onclick=()=>{const scenario=examples[$('scenario').value];$('scenario-output').textContent=scenario.text;$('scenario-actions').replaceChildren();scenario.options.forEach((opt,i)=>{const b=document.createElement('button');b.textContent=opt;b.onclick=()=>{if(i===scenario.right){$('scenario-output').textContent='[ SIMULATION COMPLETE ] '+scenario.explain;award('scenario');$('scenario-actions').replaceChildren()}else{$('scenario-output').textContent='[ TRY AGAIN ] '+scenario.text;b.disabled=true}};$('scenario-actions').append(b)})};
-$('scenario').onchange=()=>{$('scenario-actions').replaceChildren();$('scenario-output').textContent='Choose Start simulation.'};
+const examples={firewall:{text:'[ CASE ] An unexpected connection request appears in a firewall case log. The source is not authenticated. What should the operator do?',options:['Deny and review the event','Allow it without verification','Disable the firewall'],right:0,explain:'Denying an unexpected request and reviewing logs is the cautious response.'},phishing:{text:'[ CASE ] A message claims to be from support and asks for account credentials. What should you do?',options:['Enter credentials','Verify through a known official channel','Forward the link to everyone'],right:1,explain:'Verify through a trusted channel and report suspicious messages.'},integrity:{text:'[ CASE ] A checksum no longer matches a reference value. What should the operator do?',options:['Ignore the mismatch','Overwrite the reference checksum','Isolate the file and verify its source'],right:2,explain:'Preserve the evidence and investigate the expected source before using the file.'}};
+$('start-scenario').onclick=()=>{const scenario=examples[$('scenario').value];$('scenario-output').textContent=scenario.text;$('scenario-actions').replaceChildren();scenario.options.forEach((opt,i)=>{const b=document.createElement('button');b.textContent=opt;b.onclick=()=>{if(i===scenario.right){$('scenario-output').textContent='[ EXERCISE COMPLETE ] '+scenario.explain;award('scenario');$('scenario-actions').replaceChildren()}else{$('scenario-output').textContent='[ TRY AGAIN ] '+scenario.text;b.disabled=true}};$('scenario-actions').append(b)})};
+$('scenario').onchange=()=>{$('scenario-actions').replaceChildren();$('scenario-output').textContent='Choose Start exercise.'};
 const enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true});let cryptoTask=0;
 function bytesBase64(bytes){let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s)}
 function hex(bytes){return [...bytes].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -231,6 +236,14 @@ window.rrGhostReset=()=>{
  $('integrity-status').textContent='No file selected.';$('ip-result').textContent='Waiting for input.';$('scenario-actions').replaceChildren();$('scenario-output').textContent='Choose a scenario to begin.';
  prefs={...defaults,sound:false,motion:'pause',effects:false};applyPreferences();save();$('stream-clear').click();print('[ LOCAL ] Ghost mode active. Session data cleared; offline assets retained.');
 };
-print('[ OK ] ROSHANRAVAN OS Cyber Operations v2.6.1');print('[ OK ] Local session initialized');print('[ SIM ] Visual telemetry is synthetic.');print('Type help to explore. No external systems are accessed.','muted');
+print('[ OK ] ROSHANRAVAN OS Cyber Operations v2.7.0');print('[ OK ] Local session initialized');print('[ LOCAL ] Visual telemetry generated in browser.');print('Type help to explore. No external systems are accessed.','muted');
 applyPreferences();setMode('diagnostics');
+// Deep links select a known panel and focus the card. They never trigger a tool action.
+let labRouting=false,routeFrame=0;
+function clearToolRoute(){if(labRouting)return;cancelAnimationFrame(routeFrame);document.querySelectorAll('.lab-route-target').forEach(e=>e.classList.remove('lab-route-target'));if(location.hash.startsWith('#tool='))historyReplaceWithoutTool()}
+function historyReplaceWithoutTool(){window.history.replaceState(null,'',location.pathname+location.search)}
+function openLabTool(id){if(!Object.hasOwn(catalog.labTools,id))return false;const t=catalog.labTools[id],tab=document.querySelector('[data-ghost-tab="'+t.tab+'"]'),target=t.target?$(t.target):document.querySelector('[data-ghost-panel="'+t.tab+'"]');if(!tab||!target)return false;labRouting=true;setMode('lab');tab.click();labRouting=false;cancelAnimationFrame(routeFrame);document.querySelectorAll('.lab-route-target').forEach(e=>e.classList.remove('lab-route-target'));const card=target.closest('.subpanel')||target;card.classList.add('lab-route-target');card.tabIndex=-1;if(!card.hasAttribute('aria-label'))card.setAttribute('aria-label',t.title);routeFrame=requestAnimationFrame(()=>{card.focus({preventScroll:true});card.scrollIntoView({block:'start',behavior:'auto'})});return true}
+function routeHash(){const hash=location.hash;if(!hash.startsWith('#tool=')){document.querySelectorAll('.lab-route-target').forEach(e=>e.classList.remove('lab-route-target'));return}const id=hash.slice(6);if(!openLabTool(id)){setMode('lab');notice('Unknown Cyber Lab shortcut. Choose a tool below.');historyReplaceWithoutTool()}}
+document.addEventListener('DOMContentLoaded',()=>{for(const b of document.querySelectorAll('[data-mode],[data-ghost-tab]'))b.addEventListener('click',clearToolRoute);routeHash();window.addEventListener('hashchange',routeHash)});
+
 })();
