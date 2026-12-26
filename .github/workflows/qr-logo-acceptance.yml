@@ -1,0 +1,19 @@
+name: QR Logo gallery acceptance
+on:
+  push:
+    branches: [codex/qr-logo-v261-test]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils unzip
+      - run: node qr-studio-test.cjs
+      - run: node ghost-test.cjs
+      - run: node hack-browser-test.cjs
