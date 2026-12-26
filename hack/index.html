@@ -6,21 +6,22 @@
 <meta name="description" content="ROSHANRAVAN OS Cyber Operations Center — interactive cyberspace, local diagnostics and a safe cybersecurity simulation laboratory.">
 <title>Cyber Operations Center | ROSHANRAVAN OS</title>
 <link rel="icon" href="../matrix-diamond.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css?v=2.4.0">
+<link rel="stylesheet" href="./style.css?v=2.4.1">
 <script src="./vendor/sha3.min.js" defer></script>
 <script src="./vendor/ipaddr.min.js" defer></script>
-<script src="./script.js?v=2.4.0" defer></script>
+<script src="../terminal-commands.js?v=1" defer></script>
+<script src="./script.js?v=2.4.1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="shell">
 <header class="topbar">
   <a href="../" class="brand"><span class="brand-icon" aria-hidden="true">◈</span><span>ROSHANRAVAN<span class="brand-os"> OS</span><small>CYBER OPERATIONS CENTER</small></span></a>
-  <div class="top-actions"><span class="version">v2.4.0</span><span class="live"><i></i><span id="connection">Checking</span></span><button id="settings-toggle" aria-expanded="false" aria-controls="settings" title="Settings">⚙ <span>Settings</span></button><a class="button" href="../">↖ Home</a></div>
+  <div class="top-actions"><span class="version">v2.4.1</span><span class="live"><i></i><span id="connection">Checking</span></span><button id="settings-toggle" aria-expanded="false" aria-controls="settings" title="Settings">⚙ <span>Settings</span></button><a class="button" href="../">↖ Home</a></div>
 </header>
 <section id="settings" class="settings panel" hidden aria-label="Appearance and performance">
   <div class="settings-grid">
-    <label>Theme<select id="theme"><option value="matrix">Matrix green</option><option value="cyberpunk">Cyberpunk</option><option value="amber">Amber terminal</option><option value="ice">Ice blue</option><option value="red">Red alert</option><option value="diamond">Diamond white</option></select></label>
+    <label>Theme<select id="theme"><option value="matrix">Matrix green</option><option value="cyberpunk">Cyberpunk</option><option value="amber">Amber terminal</option><option value="ice">Ice blue</option><option value="red">Red alert</option><option value="diamond">Diamond white</option><option value="purple">Purple</option><option value="rainbow">Rainbow</option><option value="custom">Custom Matrix (homepage)</option></select></label>
     <label>Visual intensity<select id="intensity"><option value="low">Low — battery saver</option><option value="normal">Normal</option><option value="high">High</option></select></label>
     <label>Motion<select id="motion"><option value="auto">Follow device preference</option><option value="play">Play</option><option value="pause">Pause</option></select></label>
     <label>Console height<select id="console-size"><option value="compact">Compact</option><option value="normal">Normal</option><option value="large">Expanded</option></select></label>
@@ -50,13 +51,12 @@
   </section>
   <div id="visuals" class="visual-grid">
     <section id="activity-panel" class="panel activity-panel">
-      <div class="panel-head"><div><h2>Live operations stream</h2><span class="muted">Genact-style procedural console</span></div><span class="tag">SIMULATION</span></div>
+      <div class="panel-head"><div><h2>Live operations stream</h2><span class="muted">Local procedural console</span></div><span class="tag">SIMULATION</span></div>
       <div class="stream-toolbar"><label for="stream-mode">Module <select id="stream-mode"><option value="mixed">Mixed</option><option value="build">Compiler</option><option value="decode">Data decoder</option><option value="network">Virtual network</option><option value="integrity">Integrity check</option></select></label><button id="stream-pause" aria-pressed="false">Ⅱ Pause stream</button><button id="stream-clear">Clear</button></div>
       <div class="activity-frame">
         <div class="activity-bar"><span><i class="activity-dot"></i> <span id="stream-status">SIMULATION ACTIVE</span></span><span id="stream-module">MIXED</span></div>
         <div id="activity-log" role="region" tabindex="0" aria-label="Simulated scrolling operations output. Pause to read." aria-live="off"></div>
       </div>
-      <div class="stream-links"><a href="https://svenstaro.github.io/genact/" target="_blank" rel="noopener noreferrer">Open original Genact ↗</a></div>
     </section>
     <div class="visual-stack">
       <section class="panel visual-panel audio-panel">
@@ -75,7 +75,7 @@
     <section class="panel terminal-panel" id="terminal-panel">
       <div class="panel-head"><div><h2>Operations terminal</h2><span class="muted">Local commands · type help</span></div><div class="panel-buttons"><button id="terminal-help">Help</button><button id="terminal-clear">Clear</button></div></div>
       <div id="terminal-log" class="terminal-log" role="log" aria-live="polite" aria-relevant="additions"></div>
-      <form id="terminal-form" autocomplete="off"><label for="command">operator@os:~$</label><input id="command" maxlength="200" spellcheck="false" placeholder="help" aria-label="Terminal command"><button type="submit">Run ↵</button></form>
+      <form id="terminal-form" autocomplete="off"><label for="command">operator@os:~$</label><input id="command" maxlength="200" spellcheck="false" list="command-suggestions" placeholder="help" aria-label="Terminal command"><button type="submit">Run ↵</button><datalist id="command-suggestions"></datalist></form>
       <div class="command-chips"><button data-command="status">status</button><button data-command="scan">scan</button><button data-command="missions">missions</button><button data-command="lab">lab</button><button data-command="neofetch">neofetch</button></div>
     </section>
     <section id="local-panel" class="panel">
@@ -120,7 +120,7 @@
     <div class="panel-head"><div><h2>Operator progression</h2><span class="muted">Local achievements · discover all six</span></div><span id="mission-count" class="tag">0 / 6</span></div><progress id="mission-progress" max="6" value="0" aria-label="Mission progress"></progress><div id="mission-list" class="mission-grid"></div><button id="reset-missions">Reset local progress</button>
   </section>
   <section id="cinema-console" class="panel cinematic-panel" hidden><div class="panel-head"><h2>Cinematic controls</h2><span class="tag">SIMULATION</span></div><button id="exit-cinema">Exit cinematic mode</button></section>
-  <footer><span>ROSHANRAVAN OS · CYBER OPERATIONS v2.4.0</span><span>Local-first · No account required · <a href="../">Return to Matrix</a></span></footer>
+  <footer><span>ROSHANRAVAN OS · CYBER OPERATIONS v2.4.1</span><span>Local-first · No account required · <a href="../">Return to Matrix</a></span></footer>
 </main>
 </div>
 </div>
