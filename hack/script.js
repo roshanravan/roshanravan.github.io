@@ -174,7 +174,7 @@ function run(raw){const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd
  case 'help':print(publicHelp);break;
  case 'palette':print('COMMAND CATALOG\n'+commands.join(' · '));$('command').focus();break;
  case 'status':case 'scan':diagnostics();break;
- case 'neofetch':print('ROSHANRAVAN OS — CYBER OPERATIONS v2.6.0\nEngine: local procedural canvas\nWorkspace: '+mode+'\nRuntime: local browser\nMode: '+prefs.motion);break;
+ case 'neofetch':print('ROSHANRAVAN OS — CYBER OPERATIONS v2.6.1\nEngine: local procedural canvas\nWorkspace: '+mode+'\nRuntime: local browser\nMode: '+prefs.motion);break;
  case 'date':print(new Date().toLocaleString());break;
  case 'ls':print('profile/  hack/  now/  contact/  status/\nProjects: MineralAtlas, MineralAtlas Web, WearCast, Jewelry Concierge, OCCULTA1337');break;
  case 'ping':print('PONG. Still alive. (Simulation; no network request)');break;
@@ -231,6 +231,6 @@ window.rrGhostReset=()=>{
  $('integrity-status').textContent='No file selected.';$('ip-result').textContent='Waiting for input.';$('scenario-actions').replaceChildren();$('scenario-output').textContent='Choose a scenario to begin.';
  prefs={...defaults,sound:false,motion:'pause',effects:false};applyPreferences();save();$('stream-clear').click();print('[ LOCAL ] Ghost mode active. Session data cleared; offline assets retained.');
 };
-print('[ OK ] ROSHANRAVAN OS Cyber Operations v2.6.0');print('[ OK ] Local session initialized');print('[ SIM ] Visual telemetry is synthetic.');print('Type help to explore. No external systems are accessed.','muted');
+print('[ OK ] ROSHANRAVAN OS Cyber Operations v2.6.1');print('[ OK ] Local session initialized');print('[ SIM ] Visual telemetry is synthetic.');print('Type help to explore. No external systems are accessed.','muted');
 applyPreferences();setMode('diagnostics');
 })();
