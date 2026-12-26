@@ -8,21 +8,22 @@
 <link rel="icon" href="../matrix-diamond.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./ghost-icon.svg">
-<link rel="stylesheet" href="./style.css?v=2.5.0">
+<link rel="stylesheet" href="./style.css?v=2.6.0">
 <script src="./vendor/sha3.min.js" defer></script>
 <script src="./vendor/ipaddr.min.js" defer></script>
 <script src="../terminal-commands.js?v=1" defer></script>
-<script src="./script.js?v=2.5.0" defer></script>
+<script src="./script.js?v=2.6.0" defer></script>
 <script src="./vendor/qrcode.min.js" defer></script>
 <script src="./vendor/jsQR.js" defer></script>
-<script src="./ghost.js?v=2.5.0" defer></script>
+<script src="./ghost.js?v=2.6.0" defer></script>
+<script src="./qr-studio.js?v=2.6.0" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="shell">
 <header class="topbar">
   <a href="../" class="brand"><span class="brand-icon" aria-hidden="true">◈</span><span>ROSHANRAVAN<span class="brand-os"> OS</span><small>CYBER OPERATIONS CENTER</small></span></a>
-  <div class="top-actions"><span class="version">v2.5.0</span><span class="live"><i></i><span id="connection">Checking</span></span><button id="settings-toggle" aria-expanded="false" aria-controls="settings" title="Settings">⚙ <span>Settings</span></button><a class="button" href="../">↖ Home</a></div>
+  <div class="top-actions"><span class="version">v2.6.0</span><span class="live"><i></i><span id="connection">Checking</span></span><button id="settings-toggle" aria-expanded="false" aria-controls="settings" title="Settings">⚙ <span>Settings</span></button><a class="button" href="../">↖ Home</a></div>
 </header>
 <section id="settings" class="settings panel" hidden aria-label="Appearance and performance">
   <div class="settings-grid">
@@ -92,7 +93,7 @@
   </div>
   <section id="lab-panel" class="panel view-panel" hidden>
     <div class="panel-head"><div><h2>Cyber Lab</h2><span class="muted">GHOST PROTOCOL · local intelligence workstation</span></div><span class="tag">LOCAL / SIM</span></div>
-    <nav class="ghost-tabs" aria-label="Cyber Lab categories"><button data-ghost-tab="core" aria-pressed="true">Core tools</button><button data-ghost-tab="privacy" aria-pressed="false">Privacy &amp; forensics</button><button data-ghost-tab="crypto" aria-pressed="false">Cryptography</button><button data-ghost-tab="missions" aria-pressed="false">Intelligence &amp; missions</button><button data-ghost-tab="offline" aria-pressed="false">Offline &amp; Ghost mode</button></nav><div class="lab-grid" data-ghost-panel="core">
+    <nav class="ghost-tabs" aria-label="Cyber Lab categories"><button data-ghost-tab="core" aria-pressed="true">Core tools</button><button data-ghost-tab="privacy" aria-pressed="false">Privacy &amp; forensics</button><button data-ghost-tab="crypto" aria-pressed="false">Cryptography</button><button data-ghost-tab="qr" aria-pressed="false">QR Studio</button><button data-ghost-tab="missions" aria-pressed="false">Intelligence &amp; missions</button><button data-ghost-tab="offline" aria-pressed="false">Offline &amp; Ghost mode</button></nav><div class="lab-grid" data-ghost-panel="core">
       <article class="subpanel"><h3>Incident response simulation</h3><p class="muted">Practice reviewing fictional security events and selecting safe responses.</p>
       <label for="scenario">Scenario</label><select id="scenario"><option value="firewall">Firewall event</option><option value="phishing">Suspicious message</option><option value="integrity">File integrity alert</option></select><button id="start-scenario">Start simulation</button>
       <div id="scenario-output" class="scenario-output" aria-live="polite">Choose a scenario to begin.</div><div id="scenario-actions" class="scenario-actions"></div></article>
@@ -126,7 +127,7 @@
     <div class="panel-head"><div><h2>Operator progression</h2><span class="muted">Local achievements · discover all six</span></div><span id="mission-count" class="tag">0 / 6</span></div><progress id="mission-progress" max="6" value="0" aria-label="Mission progress"></progress><div id="mission-list" class="mission-grid"></div><button id="reset-missions">Reset local progress</button>
   </section>
   <section id="cinema-console" class="panel cinematic-panel" hidden><div class="panel-head"><h2>Cinematic controls</h2><span class="tag">SIMULATION</span></div><button id="exit-cinema">Exit cinematic mode</button></section>
-  <footer><span>ROSHANRAVAN OS · CYBER OPERATIONS v2.5.0</span><span>Local-first · No account required · <a href="../">Return to Matrix</a></span></footer>
+  <footer><span>ROSHANRAVAN OS · CYBER OPERATIONS v2.6.0</span><span>Local-first · No account required · <a href="../">Return to Matrix</a></span></footer>
 </main>
 </div>
 </div>
