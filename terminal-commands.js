@@ -1,10 +1,49 @@
 'use strict';
-// Shared local command catalog. All hidden replies are fictional; never execute shell commands.
-window.RRCommands=Object.freeze({routes:Object.freeze({'occulta1337':'https://roshanravan.github.io/occulta1337/','1337':'https://roshanravan.github.io/occulta1337/',whoami:'./profile/',diagnostics:'./hack/',projects:'https://github.com/roshanravan',now:'./now/',contact:'./contact/',status:'./status/',mineralatlas:'https://roshanravan.github.io/MineralAtlas/',wearcast:'https://roshanravan.omg.lol/WearCast/','mineralatlas-web':'https://roshanravan.omg.lol/MineralAtlas/web',"jewelry":'https://roshanravan.omg.lol/jewelry',"jewellery":'https://roshanravan.omg.lol/jewelry',"jewerly":'https://roshanravan.omg.lol/jewelry',"buy":'https://roshanravan.omg.lol/jewelry',"sell":'https://roshanravan.omg.lol/jewelry',"appraisal":'https://roshanravan.omg.lol/jewelry',"appraise":'https://roshanravan.omg.lol/jewelry',"concierge":'https://roshanravan.omg.lol/jewelry',"jewelry-concierge":'https://roshanravan.omg.lol/jewelry',"wholesale":'https://roshanravan.omg.lol/jewelry',"dealer":'https://roshanravan.omg.lol/jewelry',"trade":'https://roshanravan.omg.lol/jewelry',"buy jewelry":'https://roshanravan.omg.lol/jewelry',"sell jewelry":'https://roshanravan.omg.lol/jewelry',"jewelry appraisal":'https://roshanravan.omg.lol/jewelry',redpill:'./hack/',bluepill:'./'}),secrets:Object.freeze({
+// Shared local command catalog. Hidden replies are browser-local; never execute shell commands.
+// Shared destination registry: only known, local Cyber Lab panels and cards.
+const RRLAB=Object.freeze([
+ ['lab','Cyber Lab','core','', ['cyber lab','cyberlab','lab core','core tools']],
+ ['incident','Incident response exercise','core','scenario',['incident response','scenario','firewall']],
+ ['hash','Cryptography workbench','core','crypto-input',['hash generator','sha256','sha-256','sha3','sha3-256','keccak','keccak-256','base64','base64 encode','base64 decode','crypto workbench']],
+ ['integrity','File integrity verifier','core','integrity-file',['file integrity','checksum','verify file']],
+ ['ip','IP / CIDR inspector','core','ip-input',['cidr','ip inspector','ip cidr','subnet']],
+ ['hex','Hexadecimal viewer','core','hex-output',['hex viewer','hexadecimal']],
+ ['privacy','Privacy & forensics','privacy','',['forensics','lab privacy']],
+ ['metadata','Metadata inspector','privacy','g-meta-file',['metadata inspector','exif','inspect metadata']],
+ ['metadata-clean','Metadata cleaner','privacy','g-clean-file',['clean metadata','metadata cleaner','strip metadata']],
+ ['signature','File signature analyzer','privacy','g-sign-file',['file signature','file analyzer','file type']],
+ ['url','URL inspector','privacy','g-url',['url inspector','inspect url','url check']],
+ ['tracking','Tracking remover','privacy','g-track',['tracking remover','clean url','remove tracking']],
+ ['redact','Image redaction','privacy','g-redact-file',['redaction','image redaction']],
+ ['crypto','Cryptography','crypto','',['cryptography','lab crypto']],
+ ['vault','Classified vault','crypto','g-vault-text',['encryption','encrypt','decrypt','classified vault']],
+ ['password','Password generator','crypto','g-pw-length',['password generator','password gen','passphrase','passphrase generator']],
+ ['strength','Password strength analyzer','crypto','g-strength',['password strength','password check','strength analyzer']],
+ ['qr-basic','QR intelligence','crypto','g-qr-text',['qr intelligence','basic qr']],
+ ['jwt','JWT decoder','crypto','g-jwt',['jwt decoder','decode jwt']],
+ ['certificate','Certificate inspector','crypto','g-cert-file',['cert','certificate inspector','x509']],
+ ['qr','QR Studio','qr','qr-type',['qr studio','qrcode','qr code','qr create','qr generate','qr generator']],
+ ['qr-scan','QR scanner','qr','qr-scanFile',['qr scan','qr scanner','qr decode','scan qr']],
+ ['qr-batch','Batch QR generator','qr','qr-batch',['qr batch','batch qr','batch qr generator']],
+ ['intelligence','Intelligence & missions','missions','',['lab missions','lab intelligence']],
+ ['steg','Steganography lab','missions','g-steg-file',['steganography','steg lab']],
+ ['cipher','Cipher machine','missions','g-cipher-text',['cipher machine','caesar','vigenere','morse']],
+ ['enigma','Enigma machine','missions','g-enigma-pos',['enigma machine']],
+ ['dossier','Classified dossiers','missions','g-dossier',['dossiers','classified dossier']],
+ ['agent','Agent identity','missions','g-agent',['agent identity','codename']],
+ ['ctf','Capture the Flag','missions','g-ctf',['capture the flag','challenge']],
+ ['offline','Offline workstation','offline','g-offline-status',['offline workstation','install lab','lab offline']],
+ ['ghost','Ghost mode','offline','g-ghost-confirm',['ghost mode','ghost-mode','privacy reset']]
+].map(([id,title,tab,target,aliases])=>Object.freeze({id,title,tab,target,aliases:Object.freeze([id,...aliases])})));
+const RRLabCommands=Object.freeze(Object.fromEntries(RRLAB.flatMap(tool=>tool.aliases.map(name=>[name,tool]))));
+const RRLabTools=Object.freeze(Object.fromEntries(RRLAB.map(tool=>[tool.id,tool])));
+const RRLabGroups=Object.freeze({core:'Core tools',privacy:'Privacy & forensics',crypto:'Cryptography',qr:'QR Studio',missions:'Intelligence & missions',offline:'Offline & Ghost mode'});
+const RRLabHelp=Object.entries(RRLabGroups).map(([tab,title])=>title.toUpperCase()+'\n'+RRLAB.filter(t=>t.tab===tab).map(t=>t.id+' — '+t.title+'  ('+t.aliases.slice(1).join(', ')+')').join('\n')).join('\n\n');
+window.RRCommands=Object.freeze({lab:RRLAB,labCommands:RRLabCommands,labTools:RRLabTools,labHelp:RRLabHelp,routes:Object.freeze({'occulta1337':'https://roshanravan.github.io/occulta1337/','1337':'https://roshanravan.github.io/occulta1337/',whoami:'./profile/',diagnostics:'./hack/',projects:'https://github.com/roshanravan',now:'./now/',contact:'./contact/',status:'./status/',mineralatlas:'https://roshanravan.github.io/MineralAtlas/',wearcast:'https://roshanravan.omg.lol/WearCast/','mineralatlas-web':'https://roshanravan.omg.lol/MineralAtlas/web',"jewelry":'https://roshanravan.omg.lol/jewelry',"jewellery":'https://roshanravan.omg.lol/jewelry',"jewerly":'https://roshanravan.omg.lol/jewelry',"buy":'https://roshanravan.omg.lol/jewelry',"sell":'https://roshanravan.omg.lol/jewelry',"appraisal":'https://roshanravan.omg.lol/jewelry',"appraise":'https://roshanravan.omg.lol/jewelry',"concierge":'https://roshanravan.omg.lol/jewelry',"jewelry-concierge":'https://roshanravan.omg.lol/jewelry',"wholesale":'https://roshanravan.omg.lol/jewelry',"dealer":'https://roshanravan.omg.lol/jewelry',"trade":'https://roshanravan.omg.lol/jewelry',"buy jewelry":'https://roshanravan.omg.lol/jewelry',"sell jewelry":'https://roshanravan.omg.lol/jewelry',"jewelry appraisal":'https://roshanravan.omg.lol/jewelry',redpill:'./hack/',bluepill:'./'}),secrets:Object.freeze({
   "sudo su": "Access denied. Your ambition has been acknowledged.",
   "hack": "Hacking the hacker? Interesting strategy.",
   "root": "Privilege escalation failed. Curiosity acknowledged.",
-  "nmap": "[ SIMULATION ] Scan complete. One curious human detected. No network request was made.",
+  "nmap": "[ LOCAL ] Scan complete. One curious human detected. No network request was made.",
   "exploit": "Vulnerability detected: human curiosity.",
   "rm -rf /": "Self-destruct request denied. I like this website.",
   "password": "Did you seriously think it would be that easy?",
@@ -24,15 +63,15 @@ window.RRCommands=Object.freeze({routes:Object.freeze({'occulta1337':'https://ro
   "gtfo": "GO TO THE FUCKING OBJECTIVE. — OCCULTA1337",
   "misfits": "Individually questionable. Collectively dangerous.",
   "fingerprint": "Fingerprint detected on your screen. Clean it. (Just kidding: no sensor access.)",
-  "bitcoin": "Simulated wallet balance: 0.00000000 BTC. Nice try.",
+  "bitcoin": "Wallet access denied. No wallet is connected. Nice try.",
   "make me a sandwich": "Permission denied.",
   "sudo make me a sandwich": "Sandwich generation initiated. 🥪",
   "hello world": "Hello, curious human.",
   "knock knock": "Who's there?",
   "reboot": "Have you tried turning yourself off and on again?",
   "ai": "Artificial intelligence. Natural stupidity. Both detected.",
-  "blackbox": "[ SIMULATION ] Undocumented protocol detected\n[ OK ] Decrypting fictional archive...\n[ OK ] Curiosity verified\n\nACCESS LEVEL: CURIOUS HUMAN\n\nYou weren't supposed to find this.\nBut I'm glad you did.",
+  "blackbox": "[ ARCHIVE ] Undocumented protocol detected\n[ OK ] Opening local archive...\n[ OK ] Curiosity verified\n\nACCESS LEVEL: CURIOUS HUMAN\n\nYou weren't supposed to find this.\nBut I'm glad you did.",
   "red pill": "REALITY CHECK INITIATED...\n\nSystem integrity: UNKNOWN\nPerception: SUBJECTIVE\nFree will: UNDER INVESTIGATION\n\nWelcome to the other side. Type redpill to open diagnostics.",
-  "ghost": "Searching for fictional ghost process...\nProcess found.\nProcess disappeared.\n\nSome things are better left unseen.",
+  "ghost": "Searching for ghost protocol...\nProcess found.\nProcess disappeared.\n\nSome things are better left unseen.",
   "there is no spoon": "ACCESS GRANTED. Secret discovered. Curiosity is the key."
 }),extras:Object.freeze({matrix:'Follow the white rabbit. There is no spoon.',fortune:'Curiosity is a lifelong occupation.',oracle:'The choice is yours. What will you discover?',morpheus:'The red pill opens diagnostics. The blue pill returns home.',vault:'Digital vault locked. Hint: there is no spoon.',unlock:'Hint: there is no spoon.',rabbit:'You found the white rabbit. Try vault.',diamond:'    /\\\\\n   /__\\\\\n   \\\\  /\n    \\\\/\nJewelry by Profession. Geek by Passion.\nCarbon under pressure becomes extraordinary. So do people.',42:'The answer is correct. The question remains unknown.',sudo:'Nice try. You\'re not root. The Matrix has no root access.'})});
