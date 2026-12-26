@@ -174,7 +174,7 @@ function run(raw){const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd
  case 'help':print(publicHelp);break;
  case 'palette':print('COMMAND CATALOG\n'+commands.join(' · '));$('command').focus();break;
  case 'status':case 'scan':diagnostics();break;
- case 'neofetch':print('ROSHANRAVAN OS — CYBER OPERATIONS v2.4.1\nEngine: local procedural canvas\nWorkspace: '+mode+'\nRuntime: local browser\nMode: '+prefs.motion);break;
+ case 'neofetch':print('ROSHANRAVAN OS — CYBER OPERATIONS v2.5.0\nEngine: local procedural canvas\nWorkspace: '+mode+'\nRuntime: local browser\nMode: '+prefs.motion);break;
  case 'date':print(new Date().toLocaleString());break;
  case 'ls':print('profile/  hack/  now/  contact/  status/\nProjects: MineralAtlas, MineralAtlas Web, WearCast, Jewelry Concierge, OCCULTA1337');break;
  case 'ping':print('PONG. Still alive. (Simulation; no network request)');break;
@@ -224,6 +224,13 @@ let integrityToken=0;
 $('integrity-file').addEventListener('change',()=>{integrityToken++;$('integrity-result').value='';$('integrity-status').textContent=$('integrity-file').files[0]?'Ready to calculate.':'No file selected.'});
 $('integrity-run').onclick=async()=>{const token=++integrityToken,file=$('integrity-file').files[0],method=$('integrity-algorithm').value,desired=$('integrity-expected').value.trim().toLowerCase();$('integrity-result').value='';if(!file){$('integrity-status').textContent='Choose a local file first.';return}if(file.size>32*1024*1024){$('integrity-status').textContent='Please select a file of 32 MiB or smaller.';return}if(desired&&!/^[0-9a-f]{64}$/.test(desired)){$('integrity-status').textContent='Expected digest must contain 64 hexadecimal characters.';return}$('integrity-status').textContent='Calculating locally…';try{const bytes=await file.arrayBuffer();const value=method==='sha3'?window.sha3_256(bytes):hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)));if(token!==integrityToken)return;$('integrity-result').value=value;$('integrity-status').textContent=desired?(desired===value?'MATCH — digest matches the supplied reference.':'MISMATCH — digest differs from the supplied reference.'):'Done. Compare against a trusted reference.';award('crypto')}catch(e){if(token===integrityToken)$('integrity-status').textContent='Unable to calculate digest: '+e.message}};
 $('ip-inspect').onclick=()=>{const target=$('ip-result');try{const lib=window.ipaddr;if(!lib)throw Error('IP library unavailable.');const raw=$('ip-input').value.trim();if(!raw||!lib.isValid(raw))throw Error('Enter a valid IPv4 or IPv6 address.');const address=lib.parse(raw),range=$('cidr-input').value.trim();const lines=['Version: '+address.kind().toUpperCase(),'Normalized: '+address.toString(),'Classification: '+address.range(),'Bytes: '+address.toByteArray().join(' ')];if(range){const parsed=lib.parseCIDR(range);if(parsed[0].kind()!==address.kind())lines.push('CIDR: address families differ');else lines.push('CIDR membership: '+(address.match(parsed)?'MATCH':'NO MATCH'))}target.textContent=lines.join('\n')}catch(e){target.textContent='Unable to inspect: '+e.message}};
-print('[ OK ] ROSHANRAVAN OS Cyber Operations v2.4.1');print('[ OK ] Local session initialized');print('[ SIM ] Visual telemetry is synthetic.');print('Type help to explore. No external systems are accessed.','muted');
+window.rrGhostReset=()=>{
+ stopMic();cryptoTask++;integrityToken++;history=[];historyIndex=0;log.replaceChildren();$('command').value='';
+ earned.clear();renderMissions();for(const k of ['rr-cyber-missions-v23','rr-cyber-settings-v23','mx-secret-discoveries-v1','mx-recent-v1'])try{localStorage.removeItem(k)}catch{}
+ $('clear-crypto').click();for(const id of ['integrity-file','integrity-expected','integrity-result','ip-input','cidr-input'])$(id).value='';
+ $('integrity-status').textContent='No file selected.';$('ip-result').textContent='Waiting for input.';$('scenario-actions').replaceChildren();$('scenario-output').textContent='Choose a scenario to begin.';
+ prefs={...defaults,sound:false,motion:'pause',effects:false};applyPreferences();save();$('stream-clear').click();print('[ LOCAL ] Ghost mode active. Session data cleared; offline assets retained.');
+};
+print('[ OK ] ROSHANRAVAN OS Cyber Operations v2.5.0');print('[ OK ] Local session initialized');print('[ SIM ] Visual telemetry is synthetic.');print('Type help to explore. No external systems are accessed.','muted');
 applyPreferences();setMode('diagnostics');
 })();
