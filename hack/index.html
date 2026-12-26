@@ -1,18 +1,108 @@
-<!DOCTYPE html>
-<html lang="en" >
+<!doctype html>
+<html lang="en" data-theme="matrix">
 <head>
-  <meta charset="UTF-8">
-  <title>CodePen - Open Please</title>
-  <link rel="stylesheet" href="./style.css">
-
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030605">
+<meta name="description" content="ROSHANRAVAN OS Cyber Operations Center — interactive cyberspace, local diagnostics and a safe cybersecurity simulation laboratory.">
+<title>Cyber Operations Center | ROSHANRAVAN OS</title>
+<link rel="icon" href="../matrix-diamond.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css?v=2.3.0">
+<script src="./script.js?v=2.3.0" defer></script>
 </head>
 <body>
-<!-- partial:index.partial.html -->
-<canvas class='hacker-3d-shiz'></canvas>
-<canvas class='bars-and-stuff'></canvas>
-<div class="output-console"></div>
-<!-- partial -->
-  <script  src="./script.js"></script>
-
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<header class="topbar">
+  <a href="../" class="brand"><span class="brand-icon" aria-hidden="true">◈</span><span>ROSHANRAVAN<span class="brand-os"> OS</span><small>CYBER OPERATIONS CENTER</small></span></a>
+  <div class="top-actions"><span class="version">v2.3.0</span><span class="live"><i></i><span id="connection">Checking</span></span><button id="settings-toggle" aria-expanded="false" aria-controls="settings" title="Settings">⚙ <span>Settings</span></button><a class="button" href="../">↖ Home</a></div>
+</header>
+<section id="settings" class="settings panel" hidden aria-label="Appearance and performance">
+  <div class="settings-grid">
+    <label>Theme<select id="theme"><option value="matrix">Matrix green</option><option value="cyberpunk">Cyberpunk</option><option value="amber">Amber terminal</option><option value="ice">Ice blue</option><option value="red">Red alert</option><option value="diamond">Diamond white</option></select></label>
+    <label>Visual intensity<select id="intensity"><option value="low">Low — battery saver</option><option value="normal">Normal</option><option value="high">High</option></select></label>
+    <label>Motion<select id="motion"><option value="auto">Follow device preference</option><option value="play">Play</option><option value="pause">Pause</option></select></label>
+    <label>Console height<select id="console-size"><option value="compact">Compact</option><option value="normal">Normal</option><option value="large">Expanded</option></select></label>
+    <label>Text size<select id="font"><option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option></select></label>
+    <div class="settings-buttons"><button id="sound" aria-pressed="false">Sound off</button><button id="effects" aria-pressed="true">Effects on</button><button id="reset">Reset settings</button></div>
+  </div>
+  <p class="muted">Preferences stay on this device. Sound is off by default.</p>
+</section>
+<div class="layout">
+<nav class="sidebar" aria-label="Operating modes">
+  <div class="nav-title">WORKSPACE</div>
+  <button data-mode="diagnostics" aria-current="page"><span aria-hidden="true">⊞</span> Diagnostics</button>
+  <button data-mode="operator"><span aria-hidden="true">›_</span> Operator</button>
+  <button data-mode="lab"><span aria-hidden="true">◇</span> Cyber Lab</button>
+  <button data-mode="radar"><span aria-hidden="true">◎</span> Project Radar</button>
+  <button data-mode="cinematic"><span aria-hidden="true">⛶</span> Cinematic</button>
+  <div class="side-bottom"><a href="../profile/">Identity ↗</a><a href="../contact/">Commlink ↗</a><span>LOCAL SESSION<br><span class="muted">No tracking or remote scanning</span></span></div>
+</nav>
+<main id="main" tabindex="-1">
+  <div class="heading"><div><div class="eyebrow">SYSTEM / <span id="mode-label">DIAGNOSTICS</span></div><h1 id="mode-title">Cyber Operations</h1><p id="mode-description">Local insight. Simulated cyberspace.</p></div><div class="heading-actions"><button id="pause" aria-pressed="false">Ⅱ Pause visuals</button><button id="fullscreen">⛶ Fullscreen</button></div></div>
+  <div id="notice" role="status" aria-live="polite" class="notice" hidden></div>
+  <section class="status-grid" aria-label="Live browser diagnostics">
+    <article class="metric"><span>Connection</span><strong id="online">—</strong><small>Browser online flag</small></article>
+    <article class="metric"><span>Viewport</span><strong id="viewport">—</strong><small>CSS pixels</small></article>
+    <article class="metric"><span>Transport</span><strong id="transport">—</strong><small>Current page protocol</small></article>
+    <article class="metric"><span>Render rate</span><strong id="fps">—</strong><small>Measured canvas draws/s</small></article>
+  </section>
+  <div id="visuals" class="visual-grid">
+    <section class="panel visual-panel">
+      <div class="panel-head"><div><h2>Cyberspace engine</h2><span class="muted">Procedural 3D visualizer</span></div><span class="tag">SIMULATION</span></div>
+      <div class="canvas-frame"><canvas id="tunnel" aria-label="Abstract animated cyberspace tunnel"></canvas><div class="canvas-caption"><span>VECTOR FIELD</span><span id="visual-state">INITIALIZING</span></div></div>
+    </section>
+    <section class="panel visual-panel">
+      <div class="panel-head"><div><h2>Signal monitor</h2><span class="muted">Synthetic waveform &amp; spectrum</span></div><span class="tag">SIM</span></div>
+      <div class="canvas-frame"><canvas id="signal" aria-label="Decorative synthetic signal chart"></canvas><div class="canvas-caption"><span>CHANNEL 01</span><span>DEMO SIGNAL</span></div></div>
+    </section>
+  </div>
+  <div class="workspace">
+    <section class="panel terminal-panel" id="terminal-panel">
+      <div class="panel-head"><div><h2>Operations terminal</h2><span class="muted">Local commands · type help</span></div><div class="panel-buttons"><button id="terminal-help">Help</button><button id="terminal-clear">Clear</button></div></div>
+      <div id="terminal-log" class="terminal-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <form id="terminal-form" autocomplete="off"><label for="command">operator@os:~$</label><input id="command" maxlength="200" spellcheck="false" placeholder="help" aria-label="Terminal command"><button type="submit">Run ↵</button></form>
+      <div class="command-chips"><button data-command="status">status</button><button data-command="scan">scan</button><button data-command="missions">missions</button><button data-command="lab">lab</button><button data-command="neofetch">neofetch</button></div>
+    </section>
+    <section id="local-panel" class="panel">
+      <div class="panel-head"><div><h2>System diagnostics</h2><span class="muted">Actual browser capabilities</span></div><span class="tag">LOCAL</span></div>
+      <dl class="details"><div><dt>Secure context</dt><dd id="secure">—</dd></div><div><dt>Canvas rendering</dt><dd id="canvas-status">—</dd></div><div><dt>Web Crypto</dt><dd id="crypto-status">—</dd></div><div><dt>Motion preference</dt><dd id="motion-status">—</dd></div><div><dt>Display density</dt><dd id="density">—</dd></div><div><dt>Language</dt><dd id="language">—</dd></div></dl>
+      <button class="wide" id="run-diagnostics">Run local diagnostics</button>
+      <p class="muted note">No IP collection, fingerprinting, live network scans or external requests are performed by this page.</p>
+    </section>
+  </div>
+  <section id="lab-panel" class="panel view-panel" hidden>
+    <div class="panel-head"><div><h2>Cyber Lab</h2><span class="muted">Sandboxed exercises. No external targets.</span></div><span class="tag">LOCAL / SIM</span></div>
+    <div class="lab-grid">
+      <article class="subpanel"><h3>Incident response simulation</h3><p class="muted">Practice reviewing fictional security events and selecting safe responses.</p>
+      <label for="scenario">Scenario</label><select id="scenario"><option value="firewall">Firewall event</option><option value="phishing">Suspicious message</option><option value="integrity">File integrity alert</option></select><button id="start-scenario">Start simulation</button>
+      <div id="scenario-output" class="scenario-output" aria-live="polite">Choose a scenario to begin.</div><div id="scenario-actions" class="scenario-actions"></div></article>
+      <article class="subpanel"><h3>Cryptography workbench</h3><p class="muted">Text stays in your browser. Base64 is encoding, not encryption.</p>
+      <label for="crypto-input">Input text (do not enter passwords)</label><textarea id="crypto-input" rows="3" maxlength="12000" placeholder="Enter sample text"></textarea>
+      <div class="button-row"><button data-crypto="hash">SHA-256 hash</button><button data-crypto="encode">Base64 encode</button><button data-crypto="decode">Base64 decode</button></div>
+      <label for="crypto-result">Result</label><textarea readonly id="crypto-result" rows="3" aria-live="polite"></textarea><div class="button-row"><button id="copy-crypto">Copy result</button><button id="clear-crypto">Clear</button></div></article>
+      <article class="subpanel hex-panel"><h3>Hexadecimal viewer</h3><p class="muted">Explore the UTF-8 bytes of your sample text or generate decorative synthetic bytes.</p><div class="button-row"><button id="hex-text">Convert input</button><button id="hex-demo">Generate sample</button></div><pre id="hex-output" aria-label="Hexadecimal output"></pre></article>
+    </div>
+  </section>
+  <section id="radar-panel" class="panel view-panel" hidden>
+    <div class="panel-head"><div><h2>Project radar</h2><span class="muted">Known public project links, not live tracking or uptime checks</span></div><span class="tag">DIRECTORY</span></div>
+    <div class="radar-layout"><div class="radar-screen"><canvas id="radar" aria-label="Decorative project radar animation"></canvas><div class="radar-center">◈<small>ROSHANRAVAN</small></div></div><nav class="project-links" aria-label="Project destinations">
+      <a href="../"><b>01</b><span>ROSHANRAVAN OS<small>Home / command center</small></span><em>↗</em></a>
+      <a href="https://roshanravan.github.io/MineralAtlas/"><b>02</b><span>MineralAtlas<small>Android reference</small></span><em>↗</em></a>
+      <a href="../MineralAtlas/web"><b>03</b><span>MineralAtlas Web<small>Browser edition</small></span><em>↗</em></a>
+      <a href="../jewelry"><b>04</b><span>Jewelry Concierge<small>Buy · sell · appraise</small></span><em>↗</em></a>
+      <a href="../WearCast/"><b>05</b><span>WearCast<small>Weather intelligence</small></span><em>↗</em></a>
+      <a href="https://roshanravan.github.io/occulta1337/"><b>06</b><span>OCCULTA1337<small>Gaming HQ</small></span><em>↗</em></a>
+      <a href="https://github.com/roshanravan"><b>07</b><span>GitHub<small>Code repositories</small></span><em>↗</em></a>
+    </nav></div>
+  </section>
+  <section id="mission-panel" class="panel view-panel">
+    <div class="panel-head"><div><h2>Operator progression</h2><span class="muted">Local achievements · discover all six</span></div><span id="mission-count" class="tag">0 / 6</span></div><progress id="mission-progress" max="6" value="0" aria-label="Mission progress"></progress><div id="mission-list" class="mission-grid"></div><button id="reset-missions">Reset local progress</button>
+  </section>
+  <section id="cinema-console" class="panel cinematic-panel" hidden><div class="panel-head"><h2>Cinematic stream</h2><span class="tag">SIMULATION</span></div><div id="cinema-log" aria-hidden="true"></div><button id="exit-cinema">Exit cinematic mode</button></section>
+  <footer><span>ROSHANRAVAN OS · CYBER OPERATIONS v2.3.0</span><span>Local-first · No account required · <a href="../">Return to Matrix</a></span></footer>
+</main>
+</div>
+</div>
+<noscript><p>JavaScript is required for the interactive visualizer. <a href="../">Return to homepage.</a></p></noscript>
 </body>
 </html>
