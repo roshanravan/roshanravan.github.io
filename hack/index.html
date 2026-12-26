@@ -6,15 +6,17 @@
 <meta name="description" content="ROSHANRAVAN OS Cyber Operations Center — interactive cyberspace, local diagnostics and a safe cybersecurity simulation laboratory.">
 <title>Cyber Operations Center | ROSHANRAVAN OS</title>
 <link rel="icon" href="../matrix-diamond.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css?v=2.3.1">
-<script src="./script.js?v=2.3.1" defer></script>
+<link rel="stylesheet" href="./style.css?v=2.4.0">
+<script src="./vendor/sha3.min.js" defer></script>
+<script src="./vendor/ipaddr.min.js" defer></script>
+<script src="./script.js?v=2.4.0" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="shell">
 <header class="topbar">
   <a href="../" class="brand"><span class="brand-icon" aria-hidden="true">◈</span><span>ROSHANRAVAN<span class="brand-os"> OS</span><small>CYBER OPERATIONS CENTER</small></span></a>
-  <div class="top-actions"><span class="version">v2.3.1</span><span class="live"><i></i><span id="connection">Checking</span></span><button id="settings-toggle" aria-expanded="false" aria-controls="settings" title="Settings">⚙ <span>Settings</span></button><a class="button" href="../">↖ Home</a></div>
+  <div class="top-actions"><span class="version">v2.4.0</span><span class="live"><i></i><span id="connection">Checking</span></span><button id="settings-toggle" aria-expanded="false" aria-controls="settings" title="Settings">⚙ <span>Settings</span></button><a class="button" href="../">↖ Home</a></div>
 </header>
 <section id="settings" class="settings panel" hidden aria-label="Appearance and performance">
   <div class="settings-grid">
@@ -54,7 +56,7 @@
         <div class="activity-bar"><span><i class="activity-dot"></i> <span id="stream-status">SIMULATION ACTIVE</span></span><span id="stream-module">MIXED</span></div>
         <div id="activity-log" role="region" tabindex="0" aria-label="Simulated scrolling operations output. Pause to read." aria-live="off"></div>
       </div>
-      <p class="muted note">Fictional output generated in your browser. Nothing is executed or connected to an external target.</p>
+      <div class="stream-links"><a href="https://svenstaro.github.io/genact/" target="_blank" rel="noopener noreferrer">Open original Genact ↗</a></div>
     </section>
     <div class="visual-stack">
       <section class="panel visual-panel audio-panel">
@@ -91,9 +93,15 @@
       <div id="scenario-output" class="scenario-output" aria-live="polite">Choose a scenario to begin.</div><div id="scenario-actions" class="scenario-actions"></div></article>
       <article class="subpanel"><h3>Cryptography workbench</h3><p class="muted">Text stays in your browser. Base64 is encoding, not encryption.</p>
       <label for="crypto-input">Input text (do not enter passwords)</label><textarea id="crypto-input" rows="3" maxlength="12000" placeholder="Enter sample text"></textarea>
-      <div class="button-row"><button data-crypto="hash">SHA-256 hash</button><button data-crypto="encode">Base64 encode</button><button data-crypto="decode">Base64 decode</button></div>
+      <div class="button-row"><button data-crypto="hash">SHA-256 hash</button><button data-crypto="sha3">SHA3-256 hash</button><button data-crypto="keccak">Keccak-256 hash</button><button data-crypto="encode">Base64 encode</button><button data-crypto="decode">Base64 decode</button></div>
       <label for="crypto-result">Result</label><textarea readonly id="crypto-result" rows="3" aria-live="polite"></textarea><div class="button-row"><button id="copy-crypto">Copy result</button><button id="clear-crypto">Clear</button></div></article>
+      <article class="subpanel"><h3>File integrity verifier</h3><p class="muted">Compute SHA-256 or SHA3-256 on a local file, then compare with a trusted published digest. Up to 32 MiB per file.</p>
+        <label for="integrity-file">File<input id="integrity-file" type="file"></label><label for="integrity-algorithm">Algorithm<select id="integrity-algorithm"><option value="sha256">SHA-256</option><option value="sha3">SHA3-256</option></select></label>
+        <label for="integrity-expected">Expected digest (optional)<input id="integrity-expected" type="text" spellcheck="false" maxlength="64" placeholder="64 hexadecimal characters"></label>
+        <button id="integrity-run">Calculate and verify</button><label for="integrity-result">File digest<textarea id="integrity-result" readonly rows="3"></textarea></label><p id="integrity-status" role="status" class="muted">No file selected.</p></article>
+      <article class="subpanel"><h3>IP / CIDR Inspector</h3><p class="muted">Validate and classify IPv4 or IPv6, normalize addresses and check membership in a subnet. No external queries.</p><label for="ip-input">IP address<input id="ip-input" type="text" spellcheck="false" maxlength="100" placeholder="192.168.1.10"></label><label for="cidr-input">Optional CIDR range<input id="cidr-input" type="text" spellcheck="false" maxlength="100" placeholder="192.168.1.0/24"></label><button id="ip-inspect">Inspect address</button><pre id="ip-result" role="status">Waiting for input.</pre></article>
       <article class="subpanel hex-panel"><h3>Hexadecimal viewer</h3><p class="muted">Explore the UTF-8 bytes of your sample text or generate decorative synthetic bytes.</p><div class="button-row"><button id="hex-text">Convert input</button><button id="hex-demo">Generate sample</button></div><pre id="hex-output" aria-label="Hexadecimal output"></pre></article>
+      <article class="subpanel hex-panel"><h3>Open-source toolbox</h3><p class="muted">js-sha3 v0.9.3 and ipaddr.js v2.2.0 are bundled locally under MIT licenses. The standalone CyberChef is an optional separate download.</p><div class="button-row"><a class="button" href="https://github.com/emn178/js-sha3/tree/v0.9.3" target="_blank" rel="noopener noreferrer">js-sha3 ↗</a><a class="button" href="https://github.com/whitequark/ipaddr.js/tree/v2.2.0" target="_blank" rel="noopener noreferrer">ipaddr.js ↗</a><a class="button" href="https://github.com/gchq/CyberChef/releases" target="_blank" rel="noopener noreferrer">CyberChef downloads ↗</a></div><p class="muted"><a href="./vendor/js-sha3-LICENSE.txt">js-sha3 license</a> · <a href="./vendor/ipaddr-LICENSE.txt">ipaddr.js license</a> · CyberChef Apache-2.0; some of its separate operations require internet access.</p></article>
     </div>
   </section>
   <section id="radar-panel" class="panel view-panel" hidden>
@@ -112,7 +120,7 @@
     <div class="panel-head"><div><h2>Operator progression</h2><span class="muted">Local achievements · discover all six</span></div><span id="mission-count" class="tag">0 / 6</span></div><progress id="mission-progress" max="6" value="0" aria-label="Mission progress"></progress><div id="mission-list" class="mission-grid"></div><button id="reset-missions">Reset local progress</button>
   </section>
   <section id="cinema-console" class="panel cinematic-panel" hidden><div class="panel-head"><h2>Cinematic controls</h2><span class="tag">SIMULATION</span></div><button id="exit-cinema">Exit cinematic mode</button></section>
-  <footer><span>ROSHANRAVAN OS · CYBER OPERATIONS v2.3.1</span><span>Local-first · No account required · <a href="../">Return to Matrix</a></span></footer>
+  <footer><span>ROSHANRAVAN OS · CYBER OPERATIONS v2.4.0</span><span>Local-first · No account required · <a href="../">Return to Matrix</a></span></footer>
 </main>
 </div>
 </div>
