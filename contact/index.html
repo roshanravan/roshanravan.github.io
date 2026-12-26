@@ -194,9 +194,11 @@ body.effects-on:is([data-background=genact],[data-background=hybrid]) main{backg
       <h2 id="software-heading" aria-label="Software Projects"><span data-decrypt aria-hidden="true">Software Projects</span></h2>
       <ul class="purls">
         <li><a href="https://roshanravan.url.lol/mineralatlas">MineralAtlas</a></li>
+        <li><a href="https://roshanravan.url.lol/mineralatlas-web">MineralAtlas Web</a></li>
         <li><a href="https://roshanravan.url.lol/mineralatlas-github">MineralAtlas GitHub</a></li>
         <li><a href="https://roshanravan.url.lol/wearcast">WearCast</a></li>
         <li><a href="https://roshanravan.url.lol/wearcast-github">WearCast GitHub</a></li>
+        <li><a href="https://roshanravan.url.lol/jewelry">Smart Jewelry Concierge</a></li>
       </ul>
     </section>
     <section aria-labelledby="gaming-heading">
@@ -531,13 +533,18 @@ $('diagnostics').addEventListener('toggle',diagnostics);window.addEventListener(
 const cmd=$('terminal-command'),log=$('terminal-log'),history=[];let position=0;
 const commandNames=['help','whoami','contact','projects','gaming','status','date','open','theme','mode','effects','sound','clear','sudo','hack','diamond','1337','panic'];
 const linkNames=Object.fromEntries(links.map(a=>[a.href.split('/').filter(Boolean).pop(),a.href]));
+const jewelryAliases=["jewelry","jewellery","jewerly","buy","sell","appraisal","appraise","concierge","jewelry-concierge","wholesale","dealer","trade","buy jewelry","sell jewelry","jewelry appraisal"];
+const directProjects=Object.fromEntries(['mineralatlas-web',...jewelryAliases].map(name=>[name,linkNames[name==='mineralatlas-web'?name:'jewelry']]));
+Object.assign(linkNames,directProjects);
+commandNames.push(...Object.keys(directProjects));
 function print(s){const line=document.createElement('div');line.textContent=s;log.append(line);while(log.children.length>120)log.firstElementChild.remove();log.scrollTop=log.scrollHeight}
 function run(raw){const [name,...args]=raw.trim().toLowerCase().split(/\s+/),arg=args.join(' ');if(!name)return;print('$ '+raw);
+ const direct=[name,arg].filter(Boolean).join(' ');if(Object.hasOwn(directProjects,direct)){print('Opening '+direct);location.assign(directProjects[direct]);return}
  switch(name){
- case 'help':print('help · whoami · contact · projects · gaming · status · date · open <link> · theme <name> · mode <name> · effects on/off · sound on/off · clear · panic\nThemes: '+themes.join(', ')+'\nModes: '+Object.keys(modes).join(', ')+'\nLinks: '+Object.keys(linkNames).join(', '));break;
+ case 'help':print('help · whoami · contact · projects · gaming · status · date · open <link> · theme <name> · mode <name> · effects on/off · sound on/off · clear · panic\nThemes: '+themes.join(', ')+'\nModes: '+Object.keys(modes).join(', ')+'\nLinks: '+Object.keys(linkNames).filter(key=>!jewelryAliases.includes(key)||key==='jewelry').join(', ')+'\nDirect project commands: mineralatlas-web; '+jewelryAliases.join(', '));break;
  case 'whoami':print('Guest session | Access level: PUBLIC');break;
  case 'contact':print(realEmail);break;
- case 'projects':print('MineralAtlas · WearCast — use open <link>.');break;
+ case 'projects':print('MineralAtlas · MineralAtlas Web · WearCast · Smart Jewelry Concierge — use open <link>.');break;
  case 'gaming':print('OCCULTA1337 · Legendary Misfits — use open <link>.');break;
  case 'status':print('Local interface ready | '+(navigator.onLine?'Online':'Offline')+' | '+state.theme+' | effects '+(motionOn()?'on':'off'));break;
  case 'date':print(new Date().toLocaleString());break;
