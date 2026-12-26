@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const $=id=>document.getElementById(id);
-const themes=['matrix','cyberpunk','amber','ice','red','diamond'];
+const themes=['matrix','cyberpunk','amber','ice','red','diamond','purple','rainbow','custom'];
 const defaults={theme:'matrix',intensity:'normal',motion:'auto',sound:false,effects:true,font:'normal',console:'normal'};
 const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
 let prefs={...defaults};
@@ -29,7 +29,8 @@ $('exit-cinema').onclick=()=>setMode(previousMode,true);
 function toggleSettings(){const next=$('settings').hidden;$('settings').hidden=!next;$('settings-toggle').setAttribute('aria-expanded',String(next));if(next)$('theme').focus({preventScroll:true})}
 $('settings-toggle').onclick=toggleSettings;
 function setPreference(key,val){prefs[key]=val;if(!motionAllowed())stopMic();applyPreferences();save()}
-function applyPreferences(){document.documentElement.dataset.theme=prefs.theme;document.body.classList.toggle('no-effects',!prefs.effects);document.documentElement.style.setProperty('--font',{small:'12px',normal:'14px',large:'17px'}[prefs.font]);document.documentElement.style.setProperty('--console',{compact:'180px',normal:'290px',large:'480px'}[prefs.console]);
+function applyPreferences(){document.documentElement.dataset.theme=prefs.theme;
+ try{const c=JSON.parse(localStorage.getItem('mx-rain-studio-v1')||'{}').color;if(typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))document.documentElement.style.setProperty('--custom-accent',c)}catch{}document.body.classList.toggle('no-effects',!prefs.effects);document.documentElement.style.setProperty('--font',{small:'12px',normal:'14px',large:'17px'}[prefs.font]);document.documentElement.style.setProperty('--console',{compact:'180px',normal:'290px',large:'480px'}[prefs.console]);
  for(const [id,k] of [['theme','theme'],['intensity','intensity'],['motion','motion'],['console-size','console'],['font','font']])$(id).value=prefs[k];
  $('sound').textContent=prefs.sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',String(prefs.sound));$('effects').textContent=prefs.effects?'Effects on':'Effects off';$('effects').setAttribute('aria-pressed',String(prefs.effects));$('pause').setAttribute('aria-pressed',String(!motionAllowed()));$('pause').textContent=motionAllowed()?'Ⅱ Pause visuals':'▶ Play visuals';
  colors=readColors();resizeCanvases();refreshAnimation();updateDiagnostics()}
@@ -108,7 +109,7 @@ function active(){return motionAllowed()&&!document.hidden&&canvases.some(c=>c.c
 function reportFPS(now){if(now-lastReport>=900){renderRate=Math.round(frames*1000/(now-lastReport));frames=0;lastReport=now;$('fps').textContent=renderRate+' fps'}}
 function frame(now){raf=0;if(!active()){refreshAnimation();return}const interval={low:100,normal:40,high:22}[prefs.intensity];if(now-lastDraw>=interval){phase+=Math.min((now-(lastDraw||now))/1000,.15);lastDraw=now;drawAll();frames++;reportFPS(now);if(!streamPaused&&now-cineLast>={low:320,normal:170,high:90}[prefs.intensity]){renderActivity();cineLast=now}}raf=requestAnimationFrame(frame)}
 function refreshAnimation(){if(raf)cancelAnimationFrame(raf);raf=0;lastDraw=0;frames=0;lastReport=performance.now();const play=active();$('visual-state').textContent=play?'RENDERING':'PAUSED';$('fps').textContent=play?'Measuring…':'Paused';$('stream-status').textContent=play&&!streamPaused?'SIMULATION ACTIVE':'SIMULATION PAUSED';if(play)raf=requestAnimationFrame(frame);else drawAll()}
-// Original, browser-native Genact-style visual modules. All output is fictional.
+// Self-contained browser-native procedural visual modules. All output is fictional.
 const streamModules=['build','decode','network','integrity'];let streamPaused=false,streamStep=0;
 const hexWord=(n=8)=>Array.from({length:n},()=>Math.floor(Math.random()*16).toString(16)).join('');
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -139,14 +140,72 @@ const log=$('terminal-log');let history=[],historyIndex=0;
 function print(text,type=''){const d=document.createElement('div');d.textContent=text;d.className=type;log.append(d);while(log.children.length>140)log.firstChild.remove();log.scrollTop=log.scrollHeight}
 function diagnostics(){updateDiagnostics();print('[ LOCAL ] Browser online flag: '+navigator.onLine+'\n[ LOCAL ] Viewport: '+innerWidth+' × '+innerHeight+' CSS px\n[ LOCAL ] Secure context: '+isSecureContext+'\n[ LOCAL ] Canvas: '+canvases.every(c=>!!c.ctx)+'\n[ LOCAL ] Web Crypto: '+!!crypto.subtle+'\n[ LOCAL ] Motion preference: '+(motionQuery.matches?'reduced':'standard')+'\n[ DONE ] No external network requests.');award('diagnostic')}
 $('run-diagnostics').onclick=()=>{beep();diagnostics()};
-const publicHelp='help | status | scan | neofetch | date | clear | history | missions\ndiagnostics | operator | lab | radar | cinematic | home | contact\ntheme <matrix|cyberpunk|amber|ice|red|diamond> | rain / play / pause | config\nscan checks this browser only. Hidden commands remain undisclosed.';
+const catalog=window.RRCommands;
+const navigation=catalog.routes, secretReplies=catalog.secrets;
+const localCommands=['help','status','scan','neofetch','date','clear','history','missions','diagnostics','operator','lab','radar','cinematic','home','theme','rain','play','pause','restart','auto','config','ls','ping','network','palette','map','mission','classic','hybrid','matrix-only','recent','exit','secrets','reset','site status','stream','briefing','privacy','agent'];
+const commands=[...new Set([...localCommands,...Object.keys(navigation),...Object.keys(catalog.extras),...themes.map(t=>'theme '+t),'theme classic'])];
+for(const cmd of commands){const o=document.createElement('option');o.value=cmd;$('command-suggestions').append(o)}
+const publicHelp=[
+ 'NAVIGATION: whoami, projects, now, contact, mineralatlas, mineralatlas-web, wearcast, occulta1337, 1337, home, site status',
+ 'JEWELRY: jewelry, jewellery, jewerly, buy, sell, appraisal, appraise, concierge, jewelry-concierge, wholesale, dealer, trade, buy jewelry, sell jewelry, jewelry appraisal',
+ 'WORKSPACE: diagnostics, operator, lab, radar, cinematic, palette, map, mission, classic, hybrid, matrix-only, exit',
+ 'SYSTEM: status, scan, neofetch, ls, date, ping, network, config, theme, rain, play, pause, restart, auto, reset, clear, history, recent, missions, secrets',
+ 'EXTRAS: matrix, fortune, oracle, morpheus, vault, unlock, rabbit, diamond, 42, sudo, redpill, bluepill, stream, briefing, privacy, agent',
+ 'THEMES: theme classic | matrix | cyberpunk | ice | amber | red | diamond | rainbow | purple | custom',
+ '↑/↓ recall · Tab completes unique prefix · Ctrl+K opens operator. Hidden commands remain undisclosed.'
+].join('\n');
+const secretKeys=Object.keys(secretReplies);
+function readList(key){try{const x=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(x)?x.filter(v=>typeof v==='string'):[]}catch{return []}}
+function saveList(key,list){try{localStorage.setItem(key,JSON.stringify(list))}catch{}}
+const secretStorage='mx-secret-discoveries-v1',recentStorage='mx-recent-v1';
+const canonical=['mineralatlas','mineralatlas-web','jewelry','wearcast','occulta1337','whoami','diagnostics','contact','now','status','projects'];
+function go(cmd){const destination=navigation[cmd];const key=canonical.find(k=>navigation[k]===destination);if(key)saveList(recentStorage,[key,...readList(recentStorage).filter(k=>k!==key)].slice(0,6));location.href=destination.startsWith('./')?'../'+destination.slice(2):destination}
+function secrets(){const n=new Set(readList(secretStorage).filter(k=>secretKeys.includes(k))).size;const rank=n===secretKeys.length?'The Hidden Elite':n>=20?'Ghost Operator':n>=10?'The Analyst':n>=5?'Script Kiddie':n>=1?'Curious Human':'Unranked';return '[ SECRET DISCOVERY ] '+n+'/'+secretKeys.length+'\nRank: '+rank+'\nKeep exploring.'}
+function reveal(cmd){const found=new Set(readList(secretStorage).filter(k=>secretKeys.includes(k)));const before=found.size;found.add(cmd);saveList(secretStorage,[...found]);print(secretReplies[cmd]);if(before!==found.size&&[1,5,10,20,secretKeys.length].includes(found.size))print(secrets(),'muted')}
 function run(raw){const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd)return;beep();history.push(raw);if(history.length>50)history.shift();historyIndex=history.length;print('operator@os:~$ '+raw,'command');award('operator');
- if(Object.hasOwn(views,cmd)){setMode(cmd,true);return}if(cmd==='home'){location.href='../';return}if(cmd==='contact'){location.href='../contact/';return}
- if(cmd.startsWith('theme ')){const t=cmd.slice(6);if(themes.includes(t)){setPreference('theme',t);print('Theme applied: '+t)}else print('Unknown theme. Type help.','warn');return}
- switch(cmd){case 'help':print(publicHelp);break;case 'status':case 'scan':diagnostics();break;case 'neofetch':print('ROSHANRAVAN OS — CYBER OPERATIONS v2.4.0\nEngine: original procedural canvas\nWorkspace: '+mode+'\nRuntime: local browser\nData: no external requests\nMode: '+prefs.motion);break;case 'date':print(new Date().toLocaleString());break;case 'clear':log.replaceChildren();break;case 'history':print(history.slice(0,-1).join('\n')||'No earlier commands.');break;case 'missions':print(earned.size+' / '+missions.length+' achievements unlocked. Hint: look for the ghost protocol.');break;case 'ghost protocol':award('hidden');print('[ SIMULATION ] Ghost protocol discovered. Operator recognized.');break;case 'rain':print('Procedural animation: '+(motionAllowed()?'enabled':'paused')+' / '+prefs.intensity);break;case 'play':setPreference('motion','play');print('Animation enabled.');break;case 'pause':setPreference('motion','pause');print('Animation paused.');break;case 'config':if($('settings').hidden)toggleSettings();break;default:print('Unknown local command. Type help.','warn')}
+ if(Object.hasOwn(views,cmd)){setMode(cmd,true);return}
+ if(cmd==='home'){location.href='../';return}if(cmd==='site status'){go('status');return}
+ if(cmd==='redpill'){setMode('diagnostics',true);return}
+ if(cmd!=='status'&&Object.hasOwn(navigation,cmd)){go(cmd);return}
+ if(cmd.startsWith('theme ')){const name=cmd.slice(6),t=name==='classic'?'matrix':name;if(themes.includes(t)){setPreference('theme',t);print('Theme applied: '+t)}else print('Unknown theme. Type help.','warn');return}
+ if(Object.hasOwn(secretReplies,cmd)){reveal(cmd);return}
+ if(Object.hasOwn(catalog.extras,cmd)){print(catalog.extras[cmd]);return}
+ switch(cmd){
+ case 'help':print(publicHelp);break;
+ case 'palette':print('COMMAND CATALOG\n'+commands.join(' · '));$('command').focus();break;
+ case 'status':case 'scan':diagnostics();break;
+ case 'neofetch':print('ROSHANRAVAN OS — CYBER OPERATIONS v2.4.1\nEngine: local procedural canvas\nWorkspace: '+mode+'\nRuntime: local browser\nMode: '+prefs.motion);break;
+ case 'date':print(new Date().toLocaleString());break;
+ case 'ls':print('profile/  hack/  now/  contact/  status/\nProjects: MineralAtlas, MineralAtlas Web, WearCast, Jewelry Concierge, OCCULTA1337');break;
+ case 'ping':print('PONG. Still alive. (Simulation; no network request)');break;
+ case 'network':print('Browser online flag: '+navigator.onLine+'\n[ SIM ] MATRIX → GATEWAY → IDENTITY');break;
+ case 'clear':log.replaceChildren();break;
+ case 'history':print(history.slice(0,-1).join('\n')||'No earlier commands.');break;
+ case 'recent':print(readList(recentStorage).filter(k=>canonical.includes(k)).join(' · ')||'No recent destinations.');break;
+ case 'missions':print(earned.size+' / '+missions.length+' achievements unlocked. Hint: look for the ghost protocol.');break;
+ case 'secrets':print(secrets());break;
+ case 'ghost protocol':award('hidden');print('[ SIMULATION ] Ghost protocol discovered. Operator recognized.');break;
+ case 'rain':print('Procedural animation: '+(motionAllowed()?'enabled':'paused')+' / '+prefs.intensity);break;
+ case 'play':setPreference('motion','play');print('Animation enabled.');break;
+ case 'pause':setPreference('motion','pause');print('Animation paused.');break;
+ case 'auto':setPreference('motion','auto');print('Automatic motion preference restored.');break;
+ case 'restart':$('stream-clear').click();setPreference('motion','play');print('Stream restarted.');break;
+ case 'config':case 'theme':if($('settings').hidden)toggleSettings();break;
+ case 'reset':$('reset').click();print('Cyber Operations settings restored.');break;
+ case 'classic':setMode('operator',true);break;
+ case 'hybrid':case 'exit':setMode('diagnostics',true);break;
+ case 'map':setMode('radar',true);break;
+ case 'mission':print(earned.size+' / '+missions.length+' achievements unlocked.');$('mission-panel').scrollIntoView({block:'nearest'});break;
+ case 'matrix-only':setMode('cinematic',true);break;
+ case 'stream':print('[ LOCAL ] Stream module: '+$('stream-mode').value+' | '+(streamPaused?'paused':'ready'));break;
+ case 'briefing':print('[ SIM ] FIELD BRIEFING\nObjective: investigate synthetic telemetry.\nRules: protect identity, verify evidence, trust no unknown input.\nNext: lab');break;
+ case 'privacy':print('[ LOCAL ] No tracking or scanning.\nMicrophone: '+($('mic-toggle').getAttribute('aria-pressed')==='true'?'active':'off')+'\nInputs stay in this browser.');break;
+ case 'agent':print('[ SIM ] Agent codename: '+pick(['NIGHTFALL','SPECTRE','OBSIDIAN','CIPHER'])+'-'+hexWord(4).toUpperCase()+'\nClearance: curious human.');break;
+ default:print('Unknown local command. Type help.','warn')
+ }
 }
 $('terminal-form').addEventListener('submit',e=>{e.preventDefault();const v=$('command').value;$('command').value='';run(v)});
-$('command').addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();historyIndex=Math.min(history.length,Math.max(0,historyIndex+(e.key==='ArrowUp'?-1:1)));$('command').value=history[historyIndex]||''}});
+$('command').addEventListener('keydown',e=>{if(e.key==='Tab'&&$('command').value.trim()){const q=$('command').value.trim().toLowerCase();const matches=commands.filter(c=>c.startsWith(q));if(matches.length===1&&matches[0]!==q){e.preventDefault();$('command').value=matches[0]}return}if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();historyIndex=Math.min(history.length,Math.max(0,historyIndex+(e.key==='ArrowUp'?-1:1)));$('command').value=history[historyIndex]||''}});
 $('terminal-help').onclick=()=>run('help');$('terminal-clear').onclick=()=>run('clear');document.querySelectorAll('[data-command]').forEach(b=>b.onclick=()=>run(b.dataset.command));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(mode==='cinematic'){setMode(previousMode,true);return}if(!$('settings').hidden){toggleSettings();$('settings-toggle').focus()}}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setMode('operator',true)}});
 const examples={firewall:{text:'[ FICTIONAL ] An unexpected connection request appears in a demo firewall log. The source is not authenticated. What should the operator do?',options:['Deny and review the event','Allow it without verification','Disable the firewall'],right:0,explain:'Denying an unexpected request and reviewing logs is the cautious response.'},phishing:{text:'[ FICTIONAL ] A message claims to be from support and asks for account credentials. What should you do?',options:['Enter credentials','Verify through a known official channel','Forward the link to everyone'],right:1,explain:'Verify through a trusted channel and report suspicious messages.'},integrity:{text:'[ FICTIONAL ] A checksum no longer matches a reference value. What should the operator do?',options:['Ignore the mismatch','Overwrite the reference checksum','Isolate the file and verify its source'],right:2,explain:'Preserve the evidence and investigate the expected source before using the file.'}};
@@ -165,6 +224,6 @@ let integrityToken=0;
 $('integrity-file').addEventListener('change',()=>{integrityToken++;$('integrity-result').value='';$('integrity-status').textContent=$('integrity-file').files[0]?'Ready to calculate.':'No file selected.'});
 $('integrity-run').onclick=async()=>{const token=++integrityToken,file=$('integrity-file').files[0],method=$('integrity-algorithm').value,desired=$('integrity-expected').value.trim().toLowerCase();$('integrity-result').value='';if(!file){$('integrity-status').textContent='Choose a local file first.';return}if(file.size>32*1024*1024){$('integrity-status').textContent='Please select a file of 32 MiB or smaller.';return}if(desired&&!/^[0-9a-f]{64}$/.test(desired)){$('integrity-status').textContent='Expected digest must contain 64 hexadecimal characters.';return}$('integrity-status').textContent='Calculating locally…';try{const bytes=await file.arrayBuffer();const value=method==='sha3'?window.sha3_256(bytes):hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)));if(token!==integrityToken)return;$('integrity-result').value=value;$('integrity-status').textContent=desired?(desired===value?'MATCH — digest matches the supplied reference.':'MISMATCH — digest differs from the supplied reference.'):'Done. Compare against a trusted reference.';award('crypto')}catch(e){if(token===integrityToken)$('integrity-status').textContent='Unable to calculate digest: '+e.message}};
 $('ip-inspect').onclick=()=>{const target=$('ip-result');try{const lib=window.ipaddr;if(!lib)throw Error('IP library unavailable.');const raw=$('ip-input').value.trim();if(!raw||!lib.isValid(raw))throw Error('Enter a valid IPv4 or IPv6 address.');const address=lib.parse(raw),range=$('cidr-input').value.trim();const lines=['Version: '+address.kind().toUpperCase(),'Normalized: '+address.toString(),'Classification: '+address.range(),'Bytes: '+address.toByteArray().join(' ')];if(range){const parsed=lib.parseCIDR(range);if(parsed[0].kind()!==address.kind())lines.push('CIDR: address families differ');else lines.push('CIDR membership: '+(address.match(parsed)?'MATCH':'NO MATCH'))}target.textContent=lines.join('\n')}catch(e){target.textContent='Unable to inspect: '+e.message}};
-print('[ OK ] ROSHANRAVAN OS Cyber Operations v2.4.0');print('[ OK ] Local session initialized');print('[ SIM ] Visual telemetry is synthetic.');print('Type help to explore. No external systems are accessed.','muted');
+print('[ OK ] ROSHANRAVAN OS Cyber Operations v2.4.1');print('[ OK ] Local session initialized');print('[ SIM ] Visual telemetry is synthetic.');print('Type help to explore. No external systems are accessed.','muted');
 applyPreferences();setMode('diagnostics');
 })();
