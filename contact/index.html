@@ -215,8 +215,8 @@ body.effects-on:is([data-background=genact],[data-background=hybrid]) main{backg
       <section class="hud-panel" id="diamond-panel" aria-label="Holographic faceted diamond">
         <h2>DIAMOND / WIREFRAME</h2><canvas id="diamond-canvas" aria-hidden="true"></canvas><p>Brilliant-cut geometry</p>
       </section>
-      <section class="hud-panel" id="radar-panel" aria-label="Decorative project radar">
-        <h2>RADAR / NETWORK</h2><canvas id="radar-canvas" aria-hidden="true"></canvas><p>Simulated project nodes · not a live scan</p>
+      <section class="hud-panel" id="radar-panel" aria-label="Project radar visualization">
+        <h2>RADAR / NETWORK</h2><canvas id="radar-canvas" aria-hidden="true"></canvas><p>Project directory · local visual display</p>
       </section>
     </div>
     <details id="topology">
@@ -256,7 +256,7 @@ Type help for commands. Tab completes; ↑ / ↓ recalls history.</div>
 <label>Speed <input type="range" id="background-speed" min="1" max="5" value="3"><output id="background-speed-value">3/5</output></label>
 <label>Font size <input type="range" id="background-font" min="10" max="18" value="13"><output id="background-font-value">13px</output></label>
 <label>Rotation <select id="background-rotation"><option value="10">10 seconds</option><option value="20" selected>20 seconds</option><option value="40">40 seconds</option><option value="60">60 seconds</option></select></label>
-<p class="background-note">Decorative simulations inspired by <a href="https://github.com/svenstaro/genact" target="_blank" rel="noopener noreferrer">Genact</a>. No commands, network requests or system scans are executed.</p>
+<p class="background-note">Local procedural visuals inspired by <a href="https://github.com/svenstaro/genact" target="_blank" rel="noopener noreferrer">Genact</a>. No commands, network requests or system scans are executed.</p>
 </fieldset>
 <button type="button" id="reset-settings">Reset preferences</button>
       </div>
@@ -613,7 +613,7 @@ function resize(){
 function draw(){
  if(!ctx)return;ctx.clearRect(0,0,width,height);const now=performance.now();color=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#55ef82';
  for(const p of panels){
-  if(prefs.module==='random'&&now>=p.next){p.module=choose(modules.filter(m=>m!==p.module));p.seq=0;p.lines=['[ SIMULATION ] '+names[p.module]];p.next=now+prefs.rotation*1000}
+  if(prefs.module==='random'&&now>=p.next){p.module=choose(modules.filter(m=>m!==p.module));p.seq=0;p.lines=['[ LOCAL ] '+names[p.module]];p.next=now+prefs.rotation*1000}
   p.lines.push(line(p));if(p.lines.length>p.capacity)p.lines.shift();
   ctx.save();ctx.beginPath();ctx.rect(p.x,p.y,p.w,p.h);ctx.clip();
   ctx.strokeStyle=color;ctx.globalAlpha=.28;ctx.strokeRect(p.x+.5,p.y+.5,p.w-1,p.h-1);
