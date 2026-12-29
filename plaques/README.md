@@ -9,3 +9,6 @@ Customer configurator at https://roshanravan.omg.lol/plaques/. Public frontend c
 5. Until the endpoint is configured, checkout opens an email draft and CSV download works; it does not automatically record orders. The collector never stores customer contact info on GitHub Pages.
 
 Catalog is consolidated from Shared Gem Brain 1.2.0, the earlier order workbook, and additional descriptors. Original L'epoque D'or paper order form not independently available; reconcile it before claiming full competitor coverage. Birch pricing pending.
+
+## Sheet-based minimum
+Each selected finish requires 198 plates (mixed engraving names allowed). Bill each started 12 x 24 inch sheet in full, at $660 plastic or $640 adhesive-backed leatherette; birch is quote-only. Custom engraving remains subject to proof/quote. Sheet count and subtotal are recomputed by the server. The 198-place layout is the existing order workbook's planning capacity and needs supplier file/production confirmation.
