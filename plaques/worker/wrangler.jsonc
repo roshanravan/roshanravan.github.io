@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rayan-gems-plaque-orders",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": true,
+  "ratelimits": [
+    {"name":"ORDER_RATE_LIMITER","namespace_id":"29122061","simple":{"limit":5,"period":60}},
+    {"name":"GLOBAL_RATE_LIMITER","namespace_id":"29122062","simple":{"limit":20,"period":60}}
+  ]
+}

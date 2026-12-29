@@ -42,7 +42,7 @@ materialCards();renderCart();fetch('catalog.json').then(r=>{if(!r.ok)throw Error
 // Optional native form POST to the owner-authorized Apps Script web app.
 // No direct cross-origin fetch and no customer contact data in local storage.
 const orderEndpoint=String(window.RAYAN_ORDER_ENDPOINT||'');
-if(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(orderEndpoint)){
+if(!window.RAYAN_RESEND_ENDPOINT&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(orderEndpoint)){
  $('submitNote').textContent='Your order will be emailed directly to Rayan Gems for review and saved in its private order log. No payment is collected.';
  $('submitBtn').textContent='Submit order request';
  let lastPayload='',lastToken='';
@@ -53,5 +53,31 @@ if(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(order
    const data={...f,confirm:true,lines:stats().rows};const serialized=JSON.stringify(data);if(serialized!==lastPayload){lastPayload=serialized;lastToken=crypto.randomUUID()}const payload={...data,token:lastToken};
    const form=document.createElement('form');form.method='POST';form.action=orderEndpoint;form.target='_blank';const input=document.createElement('input');input.type='hidden';input.name='order';input.value=JSON.stringify(payload);form.append(input);document.body.append(form);form.submit();form.remove();
    $('submitStatus').textContent='Check the receipt page for confirmation that your order was emailed. If not confirmed, retry without changing your order.';
+ },true);
+}
+
+
+// Resend delivery through a server-side Cloudflare Worker. The public site never holds a key.
+const resendEndpoint=String(window.RAYAN_RESEND_ENDPOINT||'');
+if(/^https:\/\/[a-z0-9.-]+\.workers\.dev\/order$/.test(resendEndpoint)){
+ $('submitNote').textContent='Your order will be submitted directly to Rayan Gems by email. No payment is collected.';
+ $('submitBtn').textContent='Submit order request';
+ let lastPayload='',lastToken='',lastSuccess='',busy=false;
+ $('checkoutForm').addEventListener('submit',async e=>{
+  e.preventDefault();e.stopImmediatePropagation();
+  if(busy||!validMinimum()||!e.target.reportValidity())return;
+  const f=Object.fromEntries(new FormData(e.target));
+  if(f.delivery==='Shipping'&&!f.address.trim()){$('submitStatus').textContent='Please provide a shipping address.';return}
+  const data={...f,confirm:true,lines:stats().rows},serialized=JSON.stringify(data);
+  if(serialized!==lastPayload){lastPayload=serialized;lastToken=crypto.randomUUID();lastSuccess=''}
+  if(lastSuccess){$('submitStatus').textContent='Order request already received. Reference: '+lastSuccess;return}
+  busy=true;$('submitBtn').disabled=true;$('submitBtn').textContent='Submitting…';$('submitStatus').textContent='Sending your order request…';
+  try{
+   const response=await fetch(resendEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token:lastToken}),signal:AbortSignal.timeout(25000)});
+   const result=await response.json();
+   if(!response.ok||result.ok!==true||typeof result.reference!=='string')throw Error(result.error||'Submission not confirmed.');
+   lastSuccess=result.reference;$('submitStatus').textContent='Order request received. Reference: '+lastSuccess+'. Rayan Gems will confirm pricing, proof and delivery.';
+  }catch(err){$('submitStatus').textContent='Order not confirmed. '+(err.name==='TimeoutError'?'The connection timed out.':err.message||'Connection unavailable.')+' Retry without changing your order, or copy your order details.'}
+  finally{busy=false;$('submitBtn').disabled=false;$('submitBtn').textContent='Submit order request'}
  },true);
 }
