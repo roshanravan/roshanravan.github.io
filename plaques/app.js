@@ -26,3 +26,18 @@ $('saveBtn').onclick=download;$('clearBtn').onclick=()=>{if(confirm('Clear all s
 $('checkoutBtn').onclick=()=>{const s=stats();$('reviewSummary').textContent=s.count+' plates · '+money(s.cents)+' estimated subtotal'+(s.pending?' · '+s.pending+' quote-only plates':'');$('checkoutDialog').showModal()};$('closeDialog').onclick=()=>$('checkoutDialog').close();$('copyBtn').onclick=async()=>{if(!$('checkoutForm').reportValidity())return;try{await navigator.clipboard.writeText(details());$('submitStatus').textContent='Order details copied.'}catch{$('submitStatus').textContent='Clipboard unavailable. Download the order CSV instead.'}};
 $('checkoutForm').addEventListener('submit',e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));if(f.delivery==='Shipping'&&!f.address.trim()){$('submitStatus').textContent='Please provide a shipping address.';return}let body=details();if(body.length>15000){download();body=body.split('ENGRAVINGS')[0]+'Please attach the downloaded order CSV.\n'}location.href='mailto:rayan.gems.inc@gmail.com?subject='+encodeURIComponent('Showcase ID Plate Order Request')+'&body='+encodeURIComponent(body);$('submitStatus').textContent='Email draft opened. Please send it to complete your request. No order has been submitted automatically.'});
 materialCards();renderCart();fetch('catalog.json').then(r=>{if(!r.ok)throw Error('Catalog unavailable');return r.json()}).then(data=>{catalog=data;const cats=[...new Set(data.flatMap(x=>x.categories))].sort();for(let c of cats)$('category').append(new Option(c,c));renderEntries()}).catch(()=>{$('catalogCount').textContent='Catalog temporarily unavailable. Please reload.'});
+// Optional native form POST to the owner-authorized Apps Script web app.
+// No direct cross-origin fetch and no customer contact data in local storage.
+const orderEndpoint=String(window.RAYAN_ORDER_ENDPOINT||'');
+if(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(orderEndpoint)){
+ $('submitNote').textContent='Your order request will be sent to Rayan Gems for review. No payment is collected.';
+ $('submitBtn').textContent='Submit order request';
+ $('checkoutForm').addEventListener('submit',e=>{
+   e.preventDefault();e.stopImmediatePropagation();
+   const f=Object.fromEntries(new FormData(e.target));
+   if(f.delivery==='Shipping'&&!f.address.trim()){$('submitStatus').textContent='Please provide a shipping address.';return}
+   const payload={...f,confirm:true,token:crypto.randomUUID(),lines:stats().rows};
+   const form=document.createElement('form');form.method='POST';form.action=orderEndpoint;form.target='_blank';const input=document.createElement('input');input.type='hidden';input.name='order';input.value=JSON.stringify(payload);form.append(input);document.body.append(form);form.submit();form.remove();
+   $('submitStatus').textContent='Opened the order receipt page. Please verify the confirmation on that page.';
+ },true);
+}

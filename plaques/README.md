@@ -1,0 +1,11 @@
+# Showcase ID Plates
+Customer configurator at https://roshanravan.omg.lol/plaques/. Public frontend contains customer-facing prices only. Illustrative material renders, not vendor product photography.
+
+## Google Sheets integration
+1. Sign into the intended business Google account. Create a new standalone Apps Script project in script.google.com. Paste OrderBackend.gs into Code.gs.
+2. Run setupOrderWorkbook as the owner and authorize the necessary Google Sheets permissions. It creates a private Orders workbook; do not share the workbook with customers. Run refreshOrderItems as needed to generate normalized production line items.
+3. Deploy the project as a web app, execute as the owner, access Anyone (only after reviewing the public anonymous intake and its basic rate limits). Copy the /exec URL into config.js.
+4. Test using a clearly identified sample request and verify the new row and receipt reference. Confirm data retention and privacy handling before distributing the link.
+5. Until the endpoint is configured, checkout opens an email draft and CSV download works; it does not automatically record orders. The collector never stores customer contact info on GitHub Pages.
+
+Catalog is consolidated from Shared Gem Brain 1.2.0, the earlier order workbook, and additional descriptors. Original L'epoque D'or paper order form not independently available; reconcile it before claiming full competitor coverage. Birch pricing pending.
