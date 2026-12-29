@@ -19,3 +19,8 @@ Create a new sending-only Resend key for the verified roshanravan.omg.lol domain
 Take the worker URL printed by Wrangler and check its /health endpoint. It should return {"ready":true}. Then send a clearly marked test order using a POST to /order with Origin: https://roshanravan.omg.lol and confirm receipt of the email and CSV in Rayan Gems' mailbox. Only after that test succeeds, set window.RAYAN_RESEND_ENDPOINT in plaques/config.js to the deployed worker URL plus /order and bump the config.js cache version in index.html.
 
 Validation checks the per-finish minimum, prices, quantities and catalog names; unknown engravings require a quote. Limits are per Cloudflare location, not global account-wide guarantees. Honeypot, rate limits and Resend idempotency reduce spam and duplicate submissions; consider Cloudflare Turnstile if the public endpoint attracts abuse. Never log order data or credentials.
+## Size-aware upgrade
+
+The existing /order endpoint remains available for legacy clients, with their original 198-plate standard pricing. The size-aware /order-v2 endpoint requires a size on every order line and applies the minimum separately to each size/finish combination. The staged frontend is not activated until /health returns ready=true and orderVersion=2 after deploy. All displayed prices remain estimates subject to final confirmation. There is no need to expose the Resend key or create a new Worker.
+
+From your existing Windows checkout, run git pull --ff-only, node test.mjs, node test-frontend.mjs, and npx.cmd --yes wrangler@latest deploy --config wrangler.jsonc. Verify /health then activate the staged frontend. The configured Resend secret is required for deployment.

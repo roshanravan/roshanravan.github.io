@@ -26,3 +26,28 @@ await send({lines:[{name:'=custom',material:'wood',qty:198}]});assert.match(emai
 assert.match(Buffer.from(emails[3].payload.attachments[0].content,'base64').toString('utf8'),/'=custom/);
 globalThis.fetch=async()=>Response.json({message:'test failure'},{status:403});assert.equal((await send()).status,502);
 console.log('PASS — minimum, independent finish minimums, origin, missing key, rate limits, recipient, pricing, attachment, idempotency and upstream error');
+
+
+// Size-aware API is separate so the current live checkout remains compatible.
+const sendV2=(lines)=>worker.fetch(new Request(endpoint+'-v2',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({...req,lines})}),env);
+globalThis.fetch=async(url,opts)=>{emails.push({url,opts,payload:JSON.parse(opts.body)});return Response.json({id:'test-v2'})};
+const capacities={compact:225,standard:180,extended:145,long:110,large:105};
+for(const [size,qty] of Object.entries(capacities)){
+ const item={name:'Art Deco',material:'gold',size,qty,custom:false};
+ assert.equal((await sendV2([{...item,qty:qty-1}])).status,400);
+ assert.equal((await sendV2([item])).status,200);
+ assert.match(emails.at(-1).payload.text,/\$660\.00/);
+ assert.match(Buffer.from(emails.at(-1).payload.attachments[0].content,'base64').toString('utf8'),/"Size"/);
+ assert.equal((await sendV2([{...item,qty:qty+1}])).status,200);
+ assert.match(emails.at(-1).payload.text,/\$1320\.00/);
+}
+assert.equal((await sendV2([{...req.lines[0],qty:225}])).status,400);
+assert.equal((await sendV2([{...req.lines[0],size:'bad',qty:225}])).status,400);
+assert.equal((await sendV2([{name:'Art Deco',material:'gold',size:'standard',qty:180},{name:'Art Deco',material:'gold',size:'compact',qty:1}])).status,400);
+assert.equal((await sendV2([{name:'Art Deco',material:'gold',size:'standard',qty:100},{name:'Cartier',material:'gold',size:'standard',qty:80}])).status,200);
+assert.equal((await sendV2([{name:'Art Deco',material:'gold',size:'standard',qty:180},{name:'Art Deco',material:'leather',size:'large',qty:105}])).status,200);
+assert.match(emails.at(-1).payload.text,/Estimated subtotal: \$1300\.00/);
+assert.match(emails.at(-1).opts.headers['Idempotency-Key'],/^plaque-order-v2\//);
+const health=await worker.fetch(new Request('https://example.workers.dev/health'),env);
+assert.deepEqual(await health.json(),{ready:true,orderVersion:2});
+console.log('PASS — five size-specific minimums, tier pricing, size and finish grouping, invalid sizes, CSV size column, and versioned health');
