@@ -30,14 +30,15 @@ materialCards();renderCart();fetch('catalog.json').then(r=>{if(!r.ok)throw Error
 // No direct cross-origin fetch and no customer contact data in local storage.
 const orderEndpoint=String(window.RAYAN_ORDER_ENDPOINT||'');
 if(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(orderEndpoint)){
- $('submitNote').textContent='Your order request will be sent to Rayan Gems for review. No payment is collected.';
+ $('submitNote').textContent='Your order will be emailed directly to Rayan Gems for review and saved in its private order log. No payment is collected.';
  $('submitBtn').textContent='Submit order request';
+ let lastPayload='',lastToken='';
  $('checkoutForm').addEventListener('submit',e=>{
    e.preventDefault();e.stopImmediatePropagation();
    const f=Object.fromEntries(new FormData(e.target));
    if(f.delivery==='Shipping'&&!f.address.trim()){$('submitStatus').textContent='Please provide a shipping address.';return}
-   const payload={...f,confirm:true,token:crypto.randomUUID(),lines:stats().rows};
+   const data={...f,confirm:true,lines:stats().rows};const serialized=JSON.stringify(data);if(serialized!==lastPayload){lastPayload=serialized;lastToken=crypto.randomUUID()}const payload={...data,token:lastToken};
    const form=document.createElement('form');form.method='POST';form.action=orderEndpoint;form.target='_blank';const input=document.createElement('input');input.type='hidden';input.name='order';input.value=JSON.stringify(payload);form.append(input);document.body.append(form);form.submit();form.remove();
-   $('submitStatus').textContent='Opened the order receipt page. Please verify the confirmation on that page.';
+   $('submitStatus').textContent='Check the receipt page for confirmation that your order was emailed. If not confirmed, retry without changing your order.';
  },true);
 }
