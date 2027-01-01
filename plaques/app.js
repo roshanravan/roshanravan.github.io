@@ -10,7 +10,7 @@ const MATERIALS=[
 {id:'gold',title:'Black / Gold',name:'Laser XT matte Black/Gold',detail:'1/16″ rigid two-tone plastic',tierPrice:66000,img:'gold'},
 {id:'silver',title:'Black / Silver',name:'Laser XT matte Black/Silver',detail:'1/16″ rigid two-tone plastic',tierPrice:66000,img:'silver'},
 {id:'leather',title:'Black / Gold Leatherette',name:'Matte Black/Gold leatherette',detail:'Flexible · peel-off adhesive liner left in place',tierPrice:64000,img:'leather'},
-{id:'wood',title:'Baltic Birch',name:'Unfinished Baltic birch',detail:'1/8″ unfinished light plywood · dark laser-cut edges',tierPrice:null,img:'wood'}];
+{id:'wood',title:'Baltic Birch',name:'Unfinished Baltic birch',detail:'1/8″ unfinished light plywood · dark laser-cut edges',tierPrice:58000,img:'wood'}];
 const $=id=>document.getElementById(id),money=c=>c==null?'Request quote':(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'}),mat=id=>MATERIALS.find(x=>x.id===id),norm=s=>String(s).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase(),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let catalog=[],active='gold',activeSize='standard',page=0,cart={};const PAGE=24,STORE='rayan-showcase-cart-v2',OLD_STORE='rayan-showcase-cart-v1';
 const cartKey=id=>active+'|'+activeSize+'|'+id;
@@ -50,7 +50,7 @@ $('checkoutForm').addEventListener('submit',e=>{e.preventDefault();$('submitStat
 sizeCards();materialCards();renderCart();persist();fetch('catalog.json').then(r=>{if(!r.ok)throw Error('Catalog unavailable');return r.json()}).then(data=>{catalog=data;const cats=[...new Set(data.flatMap(x=>x.categories))].sort();for(let c of cats)$('category').append(new Option(c,c));renderEntries()}).catch(()=>{$('catalogCount').textContent='Catalog temporarily unavailable. Please reload.'});
 // Resend delivery through a server-side Cloudflare Worker. The public site never holds a key.
 const resendEndpoint=String(window.RAYAN_RESEND_ENDPOINT||'');
-if(/^https:\/\/[a-z0-9.-]+\.workers\.dev\/order-v2$/.test(resendEndpoint)){
+if(/^https:\/\/[a-z0-9.-]+\.workers\.dev\/order-v3$/.test(resendEndpoint)){
  $('submitNote').textContent='Your order will be submitted directly to Rayan Gems by email. No payment is collected.';
  $('submitBtn').textContent='Submit order request';
  let lastPayload='',lastToken='',lastSuccess='',busy=false;
