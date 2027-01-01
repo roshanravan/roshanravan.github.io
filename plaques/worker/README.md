@@ -24,3 +24,11 @@ Validation checks the per-finish minimum, prices, quantities and catalog names; 
 The existing /order endpoint remains available for legacy clients, with their original 198-plate standard pricing. The size-aware /order-v2 endpoint requires a size on every order line and applies the minimum separately to each size/finish combination. The staged frontend is not activated until /health returns ready=true and orderVersion=2 after deploy. All displayed prices remain estimates subject to final confirmation. There is no need to expose the Resend key or create a new Worker.
 
 From your existing Windows checkout, run git pull --ff-only, node test.mjs, node test-frontend.mjs, and npx.cmd --yes wrangler@latest deploy --config wrangler.jsonc. Verify /health then activate the staged frontend. The configured Resend secret is required for deployment.
+
+
+## January 2027 material pricing update
+
+Order API v3 adds a priced Baltic birch finish, while v1 and v2 preserve the
+pricing behavior seen by older clients. Deploy the Worker, confirm that
+/health reports ready: true and orderVersion: 3, then activate the staged
+frontend files. All prices remain subject to artwork/proof and final review.

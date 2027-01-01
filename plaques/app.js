@@ -10,7 +10,7 @@ const MATERIALS=[
 {id:'gold',title:'Black / Gold',name:'Laser XT matte Black/Gold',detail:'1/16″ rigid two-tone plastic',tierPrice:66000,img:'gold'},
 {id:'silver',title:'Black / Silver',name:'Laser XT matte Black/Silver',detail:'1/16″ rigid two-tone plastic',tierPrice:66000,img:'silver'},
 {id:'leather',title:'Black / Gold Leatherette',name:'Matte Black/Gold leatherette',detail:'Flexible · peel-off adhesive liner left in place',tierPrice:64000,img:'leather'},
-{id:'wood',title:'Baltic Birch',name:'Unfinished Baltic birch',detail:'1/8″ natural light plywood',tierPrice:null,img:'wood'}];
+{id:'wood',title:'Baltic Birch',name:'Unfinished Baltic birch',detail:'1/8″ unfinished light plywood · dark laser-cut edges',tierPrice:null,img:'wood'}];
 const $=id=>document.getElementById(id),money=c=>c==null?'Request quote':(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'}),mat=id=>MATERIALS.find(x=>x.id===id),norm=s=>String(s).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase(),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let catalog=[],active='gold',activeSize='standard',page=0,cart={};const PAGE=24,STORE='rayan-showcase-cart-v2',OLD_STORE='rayan-showcase-cart-v1';
 const cartKey=id=>active+'|'+activeSize+'|'+id;
@@ -72,4 +72,5 @@ if(/^https:\/\/[a-z0-9.-]+\.workers\.dev\/order-v2$/.test(resendEndpoint)){
   finally{busy=false;$('submitBtn').disabled=false;$('submitBtn').textContent='Submit order request'}
  },true);
 }
+
 

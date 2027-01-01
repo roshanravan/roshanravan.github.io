@@ -49,5 +49,30 @@ assert.equal((await sendV2([{name:'Art Deco',material:'gold',size:'standard',qty
 assert.match(emails.at(-1).payload.text,/Estimated subtotal: \$1300\.00/);
 assert.match(emails.at(-1).opts.headers['Idempotency-Key'],/^plaque-order-v2\//);
 const health=await worker.fetch(new Request('https://example.workers.dev/health'),env);
-assert.deepEqual(await health.json(),{ready:true,orderVersion:2});
+assert.deepEqual(await health.json(),{ready:true,orderVersion:3});
 console.log('PASS — five size-specific minimums, tier pricing, size and finish grouping, invalid sizes, CSV size column, and versioned health');
+
+
+// V3: use current selling price for birch, preserve v2 for cached clients.
+const sendV3=(lines)=>worker.fetch(new Request(endpoint+'-v3',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({...req,lines})}),env);
+for(const [size,qty] of Object.entries(capacities)){
+ const item={name:'Art Deco',material:'wood',size,qty,custom:false};
+ assert.equal((await sendV3([{...item,qty:qty-1}])).status,400);
+ assert.equal((await sendV3([item])).status,200);
+ assert.match(emails.at(-1).payload.text,/Estimated subtotal: \$580\.00/);
+ assert.match(emails.at(-1).payload.text,/Quote-only units: 0/);
+ assert.match(Buffer.from(emails.at(-1).payload.attachments[0].content,'base64').toString('utf8'),/Quantity-tier pricing/);
+ assert.equal((await sendV3([{...item,qty:qty+1}])).status,200);
+ assert.match(emails.at(-1).payload.text,/Estimated subtotal: \$1160\.00/);
+}
+const mixed=[{name:'Art Deco',material:'wood',size:'standard',qty:180},{name:'Cartier',material:'leather',size:'large',qty:105},{name:'No Heat',material:'gold',size:'compact',qty:225},{name:'Platinum',material:'silver',size:'long',qty:110}];
+assert.equal((await sendV3(mixed)).status,200);
+assert.match(emails.at(-1).payload.text,/Estimated subtotal: \$2540\.00/);
+assert.match(emails.at(-1).opts.headers['Idempotency-Key'],/^plaque-order-v3\//);
+assert.equal((await sendV3([{name:'Custom Text',material:'wood',size:'standard',qty:180,custom:true}])).status,200);
+assert.match(emails.at(-1).payload.text,/Estimated subtotal: \$580\.00/);
+assert.match(emails.at(-1).payload.text,/Quote-only units: 180/);
+assert.equal((await sendV2([{name:'Art Deco',material:'wood',size:'standard',qty:180}])).status,200);
+assert.match(emails.at(-1).payload.text,/Request quote/);
+assert.match(emails.at(-1).payload.text,/Quote-only units: 180/);
+console.log('PASS — birch price, all sizes, multiple tiers, mixed materials, custom quote, legacy v2 compatibility');
